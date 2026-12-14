@@ -544,9 +544,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    B[Feature branch] --> T[Type check and<br/>38 tests, locally]
-    T --> PR[Pull request]
-    PR --> M[Merge to main]
+    B[Feature branch] --> PR[Pull request]
+    PR --> T[GitHub Actions: type check,<br/>38 tests on Postgres, build]
+    T --> M[Merge to main]
     M --> R[Render build<br/>npm ci and npm run build]
     R --> S[Start: apply schema.sql,<br/>create first admin if missing]
     S --> H{GET /api/health<br/>database reachable?}

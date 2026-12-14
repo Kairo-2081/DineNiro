@@ -1,0 +1,62 @@
+name: CI
+
+# Type check, the full test suite against a real PostgreSQL database, and a production build, on every pull request
+# and every push to main. Without TEST_DATABASE_URL the API tests skip themselves, so CI gives them a database.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: dineniro_test
+          POSTGRES_USER: dineniro_test
+          POSTGRES_PASSWORD: dineniro_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U dineniro_test -d dineniro_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      # The tests wipe this database (tests/helpers.ts), so it must only ever point at the CI service above.
+      TEST_DATABASE_URL: postgresql://dineniro_test:dineniro_test_password@127.0.0.1:5432/dineniro_test
+      DATABASE_SSL: 'false'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
