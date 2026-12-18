@@ -569,10 +569,14 @@ uses it to decide whether a deploy succeeded.
 | **Mark**: the silverware alone on an ink disc | Under 64 px: browser tab, sidebar, top bar, home-screen icon |
 | **Receipt mark**: the disc in black only | The foot of every printed slip |
 
-The name is set in **Cormorant Garamond**, with *Niro* in brass italic, and the
-tagline in **Inter**. The colours are Ink `#0B0705`, Brass `#D8B37C` and Cream
-`#F4E9DA`. On sign-in, the seal's fork and spoon swing shut once; people who
-reduce motion see it still. In code: `BrandSeal`, `BrandMark` and `BrandLockup`
+The name is set in **Fraunces**, with *Niro* in brass italic, and the tagline in
+**Geist**. The app uses Fraunces at a light weight for headings, Geist for
+everything people read and Geist Mono for figures. The colours are Ink
+`#140A0C`, Brass `#E2BD86` and Cream `#F6EADE`, with ember, sage and sky for
+table and ticket states. On loading screens the seal's fork and spoon swing shut
+once, and the sign-in page opens on a moving candlelight background
+(`LiveBackground` in [`src/components/motion.tsx`](./src/components/motion.tsx));
+people who reduce motion see both still. In code: `BrandSeal`, `BrandMark` and `BrandLockup`
 in [`src/components/brand.tsx`](./src/components/brand.tsx), and the icons in `public/`.
 
 ## Get started
