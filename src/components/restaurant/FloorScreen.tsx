@@ -5,15 +5,18 @@ import { ErrorNote } from '../ui';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
-/** Colours from the design. Every state also shows its name in words, so colour is never the only signal. */
+/**
+ * One tint per state, so the floor reads at a glance. Every state also shows its name in words,
+ * so colour is never the only signal. Tiles fade between states instead of jumping.
+ */
 export const TABLE_STATES: Record<TableState, { label: string; tile: string; chip: string }> = {
-  free: { label: 'Free', tile: 'border-[1.5px] border-dashed border-[#8c7560] bg-transparent text-[#d9c8b4]', chip: 'border border-dashed border-[#8c7560] text-[#d9c8b4]' },
-  reserved: { label: 'Reserved', tile: 'border-2 border-gold bg-raised text-gold', chip: 'border-2 border-gold bg-raised text-gold' },
-  seated: { label: 'Seated', tile: 'border-[1.5px] border-gold bg-gold text-on-light', chip: 'bg-gold text-on-light' },
-  cooking: { label: 'Cooking', tile: 'border-[1.5px] border-ember bg-ember text-on-light', chip: 'bg-ember text-on-light' },
-  ready: { label: 'Food ready', tile: 'border-[1.5px] border-sage bg-sage text-on-light animate-pulse', chip: 'bg-sage text-on-light' },
-  served: { label: 'Served', tile: 'border-[1.5px] border-[#c9d9b8] bg-[#c9d9b8] text-on-light', chip: 'bg-[#c9d9b8] text-on-light' },
-  bill: { label: 'Bill printed', tile: 'border-[1.5px] border-sky bg-sky text-on-light', chip: 'bg-sky text-on-light' },
+  free: { label: 'Free', tile: 'border border-dashed border-cream/25 bg-transparent text-muted', chip: 'border border-dashed border-cream/40' },
+  reserved: { label: 'Reserved', tile: 'border border-gold/55 bg-gold/[0.06] text-gold', chip: 'border border-gold bg-gold/20' },
+  seated: { label: 'Seated', tile: 'border border-gold bg-gold/[0.18] text-cream', chip: 'bg-gold' },
+  cooking: { label: 'Cooking', tile: 'border border-ember/70 bg-ember/[0.16] text-cream', chip: 'bg-ember' },
+  ready: { label: 'Food ready', tile: 'dn-ready border border-sage bg-sage/[0.18] text-cream', chip: 'bg-sage' },
+  served: { label: 'Served', tile: 'border border-cream/30 bg-cream/[0.07] text-cream', chip: 'bg-cream/60' },
+  bill: { label: 'Bill printed', tile: 'border border-sky bg-sky/[0.16] text-cream', chip: 'bg-sky' },
 };
 
 function TableTile({ table, selected, onSelect, now }: { table: FloorTable; selected: boolean; onSelect: () => void; now: number }) {
@@ -25,10 +28,10 @@ function TableTile({ table, selected, onSelect, now }: { table: FloorTable; sele
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected}
       aria-label={`Table ${table.label}, ${s.label}${table.state === 'free' ? `, ${table.seats} seats` : `, ${table.guests} guests`}`}
-      className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 ${size} ${table.shape === 'round' ? 'mx-auto aspect-square w-[104px] rounded-full' : 'rounded-lg'} ${s.tile} ${selected ? 'outline-2 outline-offset-4 outline-cream' : ''}`}>
+      className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 transition-[background-color,border-color,box-shadow,transform] duration-700 ease-out-expo hover:-translate-y-0.5 ${size} ${table.shape === 'round' ? 'mx-auto aspect-square w-[104px] rounded-full' : 'rounded-2xl'} ${s.tile} ${selected ? 'outline-2 outline-offset-4 outline-gold' : ''}`}>
       <span className="font-display text-[28px] font-light leading-none">{table.label}</span>
-      <span className="text-[11px] font-semibold">{meta}</span>
-      {table.unsentItems > 0 && <span className="rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold">{table.unsentItems} not sent</span>}
+      <span className="font-mono text-[11px] text-muted">{meta}</span>
+      {table.unsentItems > 0 && <span className="rounded-full bg-ember px-2 py-0.5 text-[10px] font-semibold text-on-light">{table.unsentItems} not sent</span>}
     </button>
   );
 }
@@ -65,7 +68,7 @@ function SeatPanel({ table, onSeated }: { table: FloorTable; onSeated: (orderId:
     <div className="flex flex-col gap-4">
       <ErrorNote message={error} />
       {booking && (
-        <div className={`flex flex-col gap-2.5 rounded-md border px-4 py-3 ${table.state === 'reserved' ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
+        <div className={`flex flex-col gap-2.5 rounded-xl border px-4 py-3 ${table.state === 'reserved' ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
           <span className="text-sm">Booked at <span className="font-semibold">{clockTime(booking.startsAt)}</span> for {booking.guestName} ({booking.partySize})</span>
           {table.state === 'reserved' && (
             <button type="button" className="btn btn-gold min-h-12" disabled={busy} onClick={() => void seatBooking()}>Seat {booking.guestName}</button>
@@ -73,7 +76,7 @@ function SeatPanel({ table, onSeated }: { table: FloorTable; onSeated: (orderId:
         </div>
       )}
       {table.state === 'reserved' && <p className="m-0 text-sm text-warn">Seating a walk-in here may leave {booking?.guestName} without their table.</p>}
-      <div className="flex items-center justify-between rounded-md border border-gold-line bg-surface-2 px-4 py-3">
+      <div className="flex items-center justify-between rounded-xl border border-gold-line bg-surface-2 px-4 py-3">
         <span className="text-sm">Guests</span>
         <span className="flex items-center gap-4">
           <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One fewer guest" onClick={() => setGuests(Math.max(1, guests - 1))}>−</button>
@@ -105,8 +108,8 @@ export function FloorScreen() {
       <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 px-6 py-6 sm:px-8">
         <ScreenHeader title={<>Floor</>}>
           <div className="flex gap-6 text-right text-[13px] text-muted">
-            <div><div className="text-xl font-semibold text-cream">{busy.length}/{floor?.length ?? 0}</div>tables seated</div>
-            <div><div className="text-xl font-semibold text-cream">{busy.reduce((n, t) => n + (t.guests ?? 0), 0)}</div>covers now</div>
+            <div><div className="font-mono text-2xl font-medium tracking-tight text-cream">{busy.length}/{floor?.length ?? 0}</div>tables seated</div>
+            <div><div className="font-mono text-2xl font-medium tracking-tight text-cream">{busy.reduce((n, t) => n + (t.guests ?? 0), 0)}</div>covers now</div>
           </div>
         </ScreenHeader>
         <ErrorNote message={error} />
@@ -129,14 +132,13 @@ export function FloorScreen() {
               <div className="flex flex-wrap gap-3.5 text-xs text-muted">
                 {(Object.keys(TABLE_STATES) as TableState[]).map((state) => (
                   <span key={state} className="flex items-center gap-1.5">
-                    <span className={`h-3 w-3 rounded-[3px] ${TABLE_STATES[state].chip}`} />{TABLE_STATES[state].label}
+                    <span className={`h-2.5 w-2.5 rounded-[3px] ${TABLE_STATES[state].chip}`} />{TABLE_STATES[state].label}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="relative isolate flex-1 overflow-hidden rounded-md border border-gold-line p-6"
-              style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 38%, #2A1A10 0%, #110b07 70%)' }}>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-2.5 border border-line" />
+            <div className="relative isolate flex-1 overflow-hidden rounded-2xl border border-gold-line p-6"
+              style={{ background: 'radial-gradient(circle at 1px 1px, rgb(246 234 222 / 0.06) 1px, transparent 0) 0 0 / 22px 22px, radial-gradient(ellipse 70% 60% at 50% 30%, rgb(168 52 62 / 0.16), transparent 70%), rgb(15 7 9 / 0.5)' }}>
               {!floor ? <p className="text-muted">Loading…</p> : (
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-6">
                   {tables.map((t) => <TableTile key={t.tableId} table={t} now={now} selected={t.tableId === selectedId} onSelect={() => setSelectedId(t.tableId)} />)}
@@ -153,23 +155,23 @@ export function FloorScreen() {
           <p className="m-0 pt-6 text-muted">Tap a table to see who is there and what they ordered.</p>
         ) : (
           <>
-            <div className="flex flex-col gap-2.5 pt-3">
+            <div key={selected.tableId} className="dn-rise flex flex-col gap-2.5 pt-3">
               <span className="eyebrow">{selected.section} · {selected.seats} seats</span>
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="m-0 font-display text-[44px] font-light leading-none">Table {selected.label}</h2>
-                <span className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${TABLE_STATES[selected.state].chip}`}>{TABLE_STATES[selected.state].label}</span>
+                <span className="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-cream"><span className={`h-2 w-2 rounded-full ${TABLE_STATES[selected.state].chip}`} />{TABLE_STATES[selected.state].label}</span>
               </div>
             </div>
             {selected.state === 'free' || selected.state === 'reserved' ? (
               <SeatPanel key={selected.tableId} table={selected} onSeated={(orderId) => { setSelectedId(null); afterSeating(orderId); }} />
             ) : (
               <>
-                <dl className="m-0 grid grid-cols-3 gap-px overflow-hidden rounded border border-gold-line bg-gold-line">
+                <dl className="m-0 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-gold-line bg-gold-line">
                   {[['Guests', String(selected.guests)], ['Seated', clockTime(selected.openedAt!)], ['Server', selected.serverName ?? '—']].map(([k, v]) => (
-                    <div key={k} className="bg-surface-2 p-3"><dt className="text-[11px] text-muted">{k}</dt><dd className="m-0 mt-1.5 truncate text-[17px] font-semibold">{v}</dd></div>
+                    <div key={k} className="bg-surface-2 p-3"><dt className="text-[11px] text-muted">{k}</dt><dd className="m-0 mt-1.5 truncate text-[17px] font-medium">{v}</dd></div>
                   ))}
                 </dl>
-                <div className="flex justify-between text-base font-semibold"><span className="font-medium text-muted">Running total</span><span>{taka(selected.runningTotal)}</span></div>
+                <div className="flex justify-between text-base font-semibold"><span className="font-medium text-muted">Running total</span><span className="font-mono">{taka(selected.runningTotal)}</span></div>
                 <div className="flex-1" />
                 <button type="button" className="btn btn-gold min-h-14" onClick={() => go({ name: 'order', orderId: selected.orderId! })}>
                   {can.order(role) ? 'Open order' : 'View order'}

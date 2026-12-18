@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrandLockup } from './brand';
+import { LiveBackground } from './motion';
 import type { RestaurantStatus, StaffRole } from '../types';
 
 export function TopBar({ children }: { children?: React.ReactNode }) {
@@ -17,8 +18,7 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
 export function HeroBand({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
   return (
     <div className="panel relative isolate flex min-h-[170px] flex-wrap items-end justify-between gap-4 overflow-hidden px-8 pb-7 pt-9">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10"
-        style={{ background: 'radial-gradient(ellipse 60% 140% at 85% 30%, rgb(168 52 62 / 0.28) 0%, transparent 60%), radial-gradient(ellipse 40% 90% at 60% 110%, rgb(226 189 134 / 0.12) 0%, transparent 70%)' }} />
+      <LiveBackground kind="silk" className="opacity-80" />
       <div className="flex flex-col gap-2.5 dn-rise">
         <span className="eyebrow">{eyebrow}</span>
         <h1 className="m-0 font-display text-5xl font-light leading-none sm:text-[56px]">{title}</h1>

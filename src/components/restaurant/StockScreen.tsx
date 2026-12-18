@@ -10,10 +10,10 @@ const REASON_LABEL: Record<StockMovement['reason'], string> = { sale: 'Sold', vo
 
 function status(i: Ingredient) {
   const days = i.usedPerDay > 0 ? i.onHand / i.usedPerDay : null;
-  if (i.onHand <= 0) return { label: 'Out', style: 'bg-ember text-on-light', bar: '#d9654b' };
-  if (i.parLevel > 0 && i.onHand < i.parLevel * 0.5) return { label: days !== null && days < 1 ? 'Runs out today' : 'Low', style: 'bg-ember text-on-light', bar: '#d9654b' };
-  if (i.parLevel > 0 && i.onHand < i.parLevel) return { label: 'Below par', style: 'bg-warn-bg text-warn', bar: '#e8b77d' };
-  return { label: days !== null ? `~${Math.max(1, Math.round(days))} days` : 'OK', style: 'bg-ok-bg text-ok', bar: '#8dbf8f' };
+  if (i.onHand <= 0) return { label: 'Out', style: 'bg-ember text-on-light', bar: '#ff7a5c' };
+  if (i.parLevel > 0 && i.onHand < i.parLevel * 0.5) return { label: days !== null && days < 1 ? 'Runs out today' : 'Low', style: 'bg-ember text-on-light', bar: '#ff7a5c' };
+  if (i.parLevel > 0 && i.onHand < i.parLevel) return { label: 'Below par', style: 'bg-warn-bg text-warn', bar: '#e2bd86' };
+  return { label: days !== null ? `~${Math.max(1, Math.round(days))} days` : 'OK', style: 'bg-ok-bg text-ok', bar: '#9fd1a6' };
 }
 
 function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onChanged: () => void }) {
@@ -235,7 +235,7 @@ export function StockScreen() {
           <>
             {low.length > 0 && (
               <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-ember/40 bg-danger-bg px-4 py-3">
-                <span className="h-2.5 w-2.5 flex-none rounded-full bg-[#f2a08c]" />
+                <span className="h-2.5 w-2.5 flex-none rounded-full bg-danger" />
                 <span className="text-sm"><span className="font-bold">{low.length} {low.length === 1 ? 'ingredient is' : 'ingredients are'} below par:</span> {low.map((i) => i.name).join(', ')}.</span>
               </div>
             )}
@@ -271,7 +271,7 @@ export function StockScreen() {
                         <td className="px-4 py-3"><button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-cream" onClick={() => setSelectedId(i.id)}>
                           <span className="block font-semibold">{i.name}</span><span className="text-xs text-faint">{i.category}{i.supplier ? ` · ${i.supplier}` : ''}</span></button></td>
                         <td className="px-4 py-3"><div className="flex items-center gap-2.5">
-                          <div className="h-2 w-24 overflow-hidden rounded bg-[#2e2118]"><div className="h-full" style={{ width: `${Math.round(ratio * 100)}%`, background: s.bar }} /></div>
+                          <div className="h-2 w-24 overflow-hidden rounded bg-raised"><div className="h-full" style={{ width: `${Math.round(ratio * 100)}%`, background: s.bar }} /></div>
                           <span className="font-semibold">{amount(i.onHand, i.unit)}</span><span className="text-faint">/ {amount(i.parLevel, i.unit)}</span></div></td>
                         <td className="px-4 py-3">{taka(i.unitCost)}/{i.unit}</td>
                         <td className="px-4 py-3">{i.usedPerDay > 0 ? amount(i.usedPerDay, i.unit) : '—'}</td>

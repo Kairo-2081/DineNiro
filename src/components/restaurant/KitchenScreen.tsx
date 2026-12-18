@@ -17,8 +17,8 @@ const STATION_LABELS: Record<Station, string> = { kitchen: 'Curry', tandoor: 'Ta
 
 function timerStyle(minutes: number, status: TicketStatus) {
   if (status !== 'ready' && minutes > LATE_MINUTES) return 'bg-ember text-on-light';
-  if (minutes >= 10) return 'bg-[#3a2a14] text-[#f2c894]';
-  return 'bg-[#16241a] text-[#a9d6ab]';
+  if (minutes >= 10) return 'bg-warn-bg text-warn';
+  return 'bg-ok-bg text-ok';
 }
 
 function Ticket({ ticket, column, now, station, onMoved }: {
@@ -47,20 +47,20 @@ function Ticket({ ticket, column, now, station, onMoved }: {
   };
 
   return (
-    <article className={`flex flex-col rounded-md border bg-raised ${late ? 'border-ember' : 'border-gold-line'}`}>
+    <article className={`dn-rise flex flex-col rounded-2xl border border-t-[3px] bg-raised transition-[border-color,box-shadow] duration-1000 ease-out-expo ${late ? 'border-ember shadow-[0_20px_40px_-20px_rgb(255_122_92/0.45)]' : minutes >= 10 && ticket.status !== 'ready' ? 'border-gold-line border-t-gold' : 'border-gold-line border-t-sage'}`}>
       <div className="flex items-center justify-between px-4 pb-2.5 pt-3.5">
         <div className="flex flex-col gap-1">
           <span className="font-display text-[32px] font-light leading-none">{ticket.tableLabel}</span>
           <span className="text-xs text-muted">#{ticket.number} · {ticket.serverName ?? '—'}</span>
         </div>
-        <span className={`rounded px-2.5 py-2 text-lg font-bold tabular-nums ${timerStyle(minutes, ticket.status)}`}>
+        <span className={`rounded-lg px-2.5 py-2 font-mono text-lg font-medium tabular-nums transition-colors duration-1000 ${timerStyle(minutes, ticket.status)}`}>
           {minutes}m{late && <span className="sr-only"> late</span>}
         </span>
       </div>
       <ul className="m-0 flex list-none flex-col gap-2.5 px-4 pb-3.5 pt-1">
         {items.map((i) => (
           <li key={i.id} className="flex flex-col gap-0.5">
-            <span className="text-lg font-semibold leading-tight"><span className="text-gold">{i.quantity}×</span> {i.name}</span>
+            <span className="text-lg font-medium leading-tight"><span className="font-mono text-gold">{i.quantity}×</span> {i.name}</span>
             {(i.options.length > 0 || i.note) && <span className="pl-7 text-sm font-medium text-ember">{[...i.options, i.note].filter(Boolean).join(' · ')}</span>}
           </li>
         ))}
@@ -68,7 +68,7 @@ function Ticket({ ticket, column, now, station, onMoved }: {
       {error && <div className="px-4 pb-3"><ErrorNote message={error} /></div>}
       {mayMove && (
         <button type="button" disabled={busy} onClick={() => void move()}
-          className={`min-h-14 w-full cursor-pointer rounded-b-md border-0 text-sm font-bold uppercase tracking-[0.14em] disabled:opacity-60 ${column.button}`}>
+          className={`min-h-14 w-full cursor-pointer rounded-b-[14px] border-0 text-[15px] font-medium transition-[filter] duration-300 hover:brightness-110 disabled:opacity-60 ${column.button}`}>
           {column.action}
         </button>
       )}
@@ -88,7 +88,7 @@ export function KitchenScreen() {
   const late = active.filter((t) => t.status !== 'ready' && minutesSince(t.sentAt, now + skew) > LATE_MINUTES).length;
 
   return (
-    <main className="flex min-h-screen flex-1 flex-col gap-4 bg-[#0e0805] px-6 py-6">
+    <main className="flex min-h-screen flex-1 flex-col gap-4 bg-ink-deep px-6 py-6">
       <ScreenHeader title={<>Kitchen</>}>
         <div className="flex flex-wrap items-center gap-4">
           <span className="text-sm text-muted">{active.length} open{late > 0 && <> · <span className="font-semibold text-danger">{late} late</span></>}</span>
@@ -111,7 +111,7 @@ export function KitchenScreen() {
             <section key={column.status} aria-label={column.title} className="flex min-h-0 flex-col gap-3">
               <div className="flex items-center justify-between border-b border-line pb-2.5">
                 <h2 className="eyebrow m-0 text-xs">{column.title}</h2>
-                <span className="text-[13px] font-semibold text-muted">{list.length}</span>
+                <span className="font-mono text-[13px] text-muted">{list.length}</span>
               </div>
               <div className="flex flex-col gap-3 pb-5">
                 {list.map((t) => <Ticket key={t.id} ticket={t} column={column} now={now + skew} station={station} onMoved={() => void refresh()} />)}

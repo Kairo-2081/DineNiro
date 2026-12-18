@@ -155,7 +155,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
                 <button key={item.id} type="button" disabled={!item.available || busy}
                   onClick={() => (item.options.length ? setPicking(item) : void add(item))}
                   aria-label={item.available ? `Add ${item.name}, ${taka(item.price)}` : `${item.name}, sold out`}
-                  className="panel relative isolate flex min-h-[118px] cursor-pointer flex-col justify-between gap-2.5 overflow-hidden p-4 text-left text-cream hover:border-line disabled:cursor-not-allowed disabled:bg-[#150e09] disabled:text-[#8c7a68]">
+                  className="panel relative isolate flex min-h-[118px] cursor-pointer flex-col justify-between gap-2.5 overflow-hidden p-4 text-left text-cream hover:border-line disabled:cursor-not-allowed disabled:bg-ink-deep disabled:text-faint">
                   <span className="flex flex-col gap-1.5">
                     <span className="font-display text-[23px] font-light leading-tight">{item.name}</span>
                     {item.description && <span className="text-xs leading-snug text-muted">{item.description}</span>}

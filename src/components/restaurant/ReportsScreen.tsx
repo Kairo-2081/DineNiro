@@ -13,7 +13,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const METHOD_LABEL: Record<PaymentMethod, string> = { cash: 'Cash', card: 'Card', bkash: 'bKash', nagad: 'Nagad' };
 /** Four payment colours that differ in lightness as well as hue, from the design's palette. */
-const METHOD_COLOUR: Record<PaymentMethod, string> = { cash: '#e8b77d', bkash: '#c96a35', card: '#8db4cc', nagad: '#8dbf8f' };
+const METHOD_COLOUR: Record<PaymentMethod, string> = { cash: '#e2bd86', bkash: '#ff7a5c', card: '#8fb8d6', nagad: '#9fd1a6' };
 
 function rangeFor(key: RangeKey) {
   const midnight = new Date();
@@ -148,7 +148,7 @@ export function ReportsScreen() {
                       {report.series.map((x) => (
                         <div key={x.bucket} className="flex h-full min-w-8 flex-1 flex-col items-center justify-end gap-1.5" title={`${bucketLabel(x.bucket, report.bucket)}: ${taka(x.total)}, ${x.bills} bills`}>
                           <span className="text-[10px] font-semibold text-muted">{x.total >= 1000 ? `${Math.round(x.total / 100) / 10}k` : Math.round(x.total)}</span>
-                          <div className="w-full max-w-9 rounded-t-[3px]" style={{ height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? '#f4e9da' : '#e8b77d' }} />
+                          <div className="w-full max-w-9 rounded-t-[3px]" style={{ height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? '#f6eade' : '#e2bd86' }} />
                         </div>
                       ))}
                     </div>
@@ -182,7 +182,7 @@ export function ReportsScreen() {
                   {report.dishes.map((d) => (
                     <div key={d.menuItemId} className="flex flex-col gap-1.5">
                       <div className="flex justify-between gap-3 text-sm"><span>{d.name}</span><span className="text-muted">{d.quantity} sold · <span className="text-cream">{taka(d.sales)}</span></span></div>
-                      <div className="h-1.5 rounded bg-[#2e2118]"><div className="h-full rounded bg-gold" style={{ width: `${(d.sales / topSales) * 100}%` }} /></div>
+                      <div className="h-1.5 rounded bg-raised"><div className="h-full rounded bg-gold" style={{ width: `${(d.sales / topSales) * 100}%` }} /></div>
                     </div>
                   ))}
                 </section>

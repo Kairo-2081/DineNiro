@@ -41,8 +41,8 @@ export function Rail() {
         const active = current === name;
         return (
           <button key={name} type="button" onClick={() => go({ name } as Screen)} aria-current={active ? 'page' : undefined}
-            className={`flex h-16 w-[68px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border text-[11px] font-medium transition-colors sm:w-[72px] ${active
-              ? 'border-line bg-gradient-to-b from-[rgb(216_179_124/0.14)] to-[rgb(216_179_124/0.04)] text-gold shadow-[inset_2px_0_0_#d8b37c]'
+            className={`flex h-16 w-[68px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border text-[11px] font-medium transition-[background-color,color,border-color] duration-300 ease-out-expo sm:w-[72px] ${active
+              ? 'border-line bg-cream/[0.07] text-cream shadow-[inset_2px_0_0_var(--color-gold)]'
               : 'border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-cream'}`}>
             <Icon name={name} />
             {LABELS[name]}
@@ -50,7 +50,7 @@ export function Rail() {
         );
       })}
       <div className="flex-1" />
-      <span title={session.account.name} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-raised text-[13px] font-semibold">{initials}</span>
+      <span title={session.account.name} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-raised text-[13px] font-medium">{initials}</span>
       <button type="button" onClick={() => void logout()} className="mt-1 min-h-11 cursor-pointer border-0 bg-transparent text-[11px] font-medium text-muted hover:text-cream">
         Sign out
       </button>
@@ -69,14 +69,14 @@ export function ScreenHeader({ title, children, back }: { title: React.ReactNode
           <label className="eyebrow flex items-center gap-2">
             <span className="sr-only">Restaurant</span>
             <select value={membership.restaurantId} onChange={(e) => switchRestaurant(e.target.value)}
-              className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] uppercase tracking-[inherit] text-gold-soft">
+              className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] text-muted">
               {session.memberships.map((m) => <option key={m.restaurantId} value={m.restaurantId}>{m.restaurantName}</option>)}
             </select>
           </label>
         ) : (
           <span className="eyebrow">{membership.restaurantName}</span>
         )}
-        <h1 className="m-0 flex items-center gap-3 font-display text-[42px] font-light leading-none">{title}</h1>
+        <h1 className="dn-rise m-0 flex items-center gap-3 font-display text-[44px] font-light leading-none">{title}</h1>
       </div>
       {children}
     </div>
