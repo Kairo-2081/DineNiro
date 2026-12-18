@@ -2,7 +2,7 @@ import React from 'react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Restaurant, RestaurantMembership } from '../../types';
-import { ErrorNote, HeroBand, Motif, ROLE_LABELS, StatusBadge, TopBar } from '../ui';
+import { ErrorNote, HeroBand, ROLE_LABELS, StatusBadge, TopBar } from '../ui';
 import { BrandSeal } from '../brand';
 import { BillsScreen } from './BillsScreen';
 import { BookingsScreen } from './BookingsScreen';
@@ -41,8 +41,7 @@ function RestaurantDetails({ restaurant }: { restaurant: Restaurant }) {
   ];
   return (
     <aside className="relative isolate flex flex-col gap-3 overflow-hidden rounded-sm bg-raised px-6 py-7" aria-label="Restaurant details">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-[rgb(216_179_124/0.38)]" />
-      <Motif name="steam" className="pointer-events-none absolute -right-6 -top-4 -z-10 h-36 w-36 text-gold opacity-10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-line" />
       <span className="eyebrow">Details</span>
       <dl className="m-0 flex flex-col">
         {rows.map(([label, value]) => (
@@ -134,7 +133,7 @@ function StatusPage({ membership, restaurant, error }: { membership: RestaurantM
         <div className="flex flex-wrap items-start gap-6">
           {statusCopy && (
             <section className="panel flex min-w-0 flex-[999_1_620px] flex-col gap-3 p-7" role="status">
-              <h2 className="m-0 font-display text-3xl font-medium italic">{statusCopy.title}</h2>
+              <h2 className="m-0 font-display text-3xl font-light">{statusCopy.title}</h2>
               {membership.statusReason && <p className="m-0 font-medium text-danger">Reason: {membership.statusReason}</p>}
               <p className="m-0 text-muted">{statusCopy.body}</p>
               <div><button type="button" className="btn" onClick={() => void refresh()}>Check again</button></div>
@@ -172,7 +171,7 @@ export function RestaurantWorkspace() {
         <TopBar><span className="flex-1" /><button type="button" className="btn" onClick={() => void logout()}>Sign out</button></TopBar>
         <main className="mx-auto max-w-2xl px-6 py-16">
           <section className="panel flex flex-col gap-3 p-8">
-            <h1 className="m-0 font-display text-4xl italic">No restaurant yet</h1>
+            <h1 className="m-0 font-display text-4xl">No restaurant yet</h1>
             <p className="m-0 text-muted">Your account is not part of any restaurant right now. Ask the owner or manager to add you again.</p>
           </section>
         </main>

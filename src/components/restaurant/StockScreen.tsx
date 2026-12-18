@@ -1,7 +1,7 @@
 import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import { STOCK_UNITS, type Ingredient, type MenuItem, type StockMovement, type StockUnit } from '../../types';
-import { ErrorNote, Motif } from '../ui';
+import { ErrorNote } from '../ui';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
@@ -10,10 +10,10 @@ const REASON_LABEL: Record<StockMovement['reason'], string> = { sale: 'Sold', vo
 
 function status(i: Ingredient) {
   const days = i.usedPerDay > 0 ? i.onHand / i.usedPerDay : null;
-  if (i.onHand <= 0) return { label: 'Out', style: 'bg-[#b5402a] text-[#fff1e2]', bar: '#d9654b' };
-  if (i.parLevel > 0 && i.onHand < i.parLevel * 0.5) return { label: days !== null && days < 1 ? 'Runs out today' : 'Low', style: 'bg-[#b5402a] text-[#fff1e2]', bar: '#d9654b' };
-  if (i.parLevel > 0 && i.onHand < i.parLevel) return { label: 'Below par', style: 'bg-warn-bg text-warn', bar: '#e8b77d' };
-  return { label: days !== null ? `~${Math.max(1, Math.round(days))} days` : 'OK', style: 'bg-ok-bg text-ok', bar: '#8dbf8f' };
+  if (i.onHand <= 0) return { label: 'Out', style: 'bg-ember text-on-light', bar: '#ff7a5c' };
+  if (i.parLevel > 0 && i.onHand < i.parLevel * 0.5) return { label: days !== null && days < 1 ? 'Runs out today' : 'Low', style: 'bg-ember text-on-light', bar: '#ff7a5c' };
+  if (i.parLevel > 0 && i.onHand < i.parLevel) return { label: 'Below par', style: 'bg-warn-bg text-warn', bar: '#e2bd86' };
+  return { label: days !== null ? `~${Math.max(1, Math.round(days))} days` : 'OK', style: 'bg-ok-bg text-ok', bar: '#9fd1a6' };
 }
 
 function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onChanged: () => void }) {
@@ -47,13 +47,13 @@ function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onCha
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <span className="eyebrow">{ingredient.category}</span>
-        <h2 className="m-0 font-display text-[34px] font-medium italic leading-tight">{ingredient.name}</h2>
+        <h2 className="m-0 font-display text-[34px] font-light leading-tight">{ingredient.name}</h2>
         <span className="text-sm text-muted">{amount(ingredient.onHand, ingredient.unit)} on hand · par {amount(ingredient.parLevel, ingredient.unit)} · {taka(ingredient.unitCost)}/{ingredient.unit}</span>
       </div>
       <div role="tablist" aria-label="Record" className="grid grid-cols-3 gap-2">
         {(['delivery', 'count', 'waste'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
-            className={`min-h-11 cursor-pointer rounded-md text-[13px] font-semibold ${kind === k ? 'border-2 border-[#e8b77d] bg-[#261a12] text-[#e8b77d]' : 'border border-gold-line bg-surface-2 text-cream'}`}>
+            className={`min-h-11 cursor-pointer rounded-md text-[13px] font-semibold ${kind === k ? 'border-2 border-gold bg-raised text-gold' : 'border border-gold-line bg-surface-2 text-cream'}`}>
             {k === 'delivery' ? 'Delivery' : k === 'count' ? 'Count' : 'Waste'}
           </button>
         ))}
@@ -159,10 +159,9 @@ function RecipeEditor({ dish, ingredients, onSaved }: { dish: MenuItem; ingredie
 
   return (
     <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-sm bg-raised px-6 py-7">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-[rgb(216_179_124/0.38)]" />
-      <Motif name="steam" className="pointer-events-none absolute -right-8 -top-6 -z-10 h-36 w-36 text-gold opacity-10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-line" />
       <span className="eyebrow">Recipe · used per plate</span>
-      <h2 className="m-0 font-display text-[32px] font-medium italic leading-tight">{dish.name}</h2>
+      <h2 className="m-0 font-display text-[32px] font-light leading-tight">{dish.name}</h2>
       <p className="m-0 text-[13px] text-muted">When a waiter sends this dish to the kitchen, these amounts come off stock.</p>
       <ErrorNote message={error} />
       {lines.map((line, index) => {
@@ -183,10 +182,10 @@ function RecipeEditor({ dish, ingredients, onSaved }: { dish: MenuItem; ingredie
           </div>
         );
       })}
-      {editable && <button type="button" className="w-fit cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-[#e8b77d]" onClick={() => setLines([...lines, { ingredientId: '', quantity: '' }])}>+ Add ingredient</button>}
+      {editable && <button type="button" className="w-fit cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-gold" onClick={() => setLines([...lines, { ingredientId: '', quantity: '' }])}>+ Add ingredient</button>}
       <div className="flex items-baseline justify-between pt-1">
         <span className="text-sm text-muted">Food cost / plate</span>
-        <span className="text-xl font-semibold text-[#e8b77d]">{taka(Math.round(cost * 100) / 100)} <span className={`text-[13px] font-medium ${pct > 40 ? 'text-warn' : 'text-muted'}`}>· {pct}% of {taka(dish.price)}</span></span>
+        <span className="text-xl font-semibold text-gold">{taka(Math.round(cost * 100) / 100)} <span className={`text-[13px] font-medium ${pct > 40 ? 'text-warn' : 'text-muted'}`}>· {pct}% of {taka(dish.price)}</span></span>
       </div>
       {editable && (
         <div className="flex items-center justify-end gap-3">
@@ -222,11 +221,11 @@ export function StockScreen() {
   return (
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <main className="flex min-w-0 flex-[999_1_620px] flex-col gap-5 px-6 py-6 sm:px-8">
-        <ScreenHeader title={<>Stock <Motif name="cardamom" className="h-8 w-8 text-gold-soft opacity-70" /></>}>
+        <ScreenHeader title={<>Stock</>}>
           <div role="tablist" aria-label="Stock view" className="flex gap-2">
             {(['ingredients', 'recipes'] as const).map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium capitalize ${tab === t ? 'border-[#efe4d2] bg-[#efe4d2] text-[#1a0f08]' : 'border-gold-line bg-surface-2 text-muted'}`}>{t}</button>
+                className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium capitalize ${tab === t ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{t}</button>
             ))}
           </div>
         </ScreenHeader>
@@ -235,8 +234,8 @@ export function StockScreen() {
         {tab === 'ingredients' ? (
           <>
             {low.length > 0 && (
-              <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-[#8a3a26] bg-danger-bg px-4 py-3">
-                <span className="h-2.5 w-2.5 flex-none rounded-full bg-[#f2a08c]" />
+              <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-ember/40 bg-danger-bg px-4 py-3">
+                <span className="h-2.5 w-2.5 flex-none rounded-full bg-danger" />
                 <span className="text-sm"><span className="font-bold">{low.length} {low.length === 1 ? 'ingredient is' : 'ingredients are'} below par:</span> {low.map((i) => i.name).join(', ')}.</span>
               </div>
             )}
@@ -249,7 +248,7 @@ export function StockScreen() {
               <div role="tablist" aria-label="Filter ingredients" className="flex flex-wrap gap-2">
                 {[['all', `All (${list.length})`], ['low', `Below par (${low.length})`], ...categories.map((c) => [c, c])].map(([k, label]) => (
                   <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
-                    className={`min-h-10 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${filter === k ? 'border-[#efe4d2] bg-[#efe4d2] text-[#1a0f08]' : 'border-gold-line bg-surface-2 text-muted'}`}>{label}</button>
+                    className={`min-h-10 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${filter === k ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{label}</button>
                 ))}
               </div>
               {can.supervise(role) && <button type="button" className="btn" onClick={() => setEditing('new')}>Add ingredient</button>}
@@ -268,11 +267,11 @@ export function StockScreen() {
                     const s = status(i);
                     const ratio = i.parLevel > 0 ? Math.max(0, Math.min(1, i.onHand / i.parLevel)) : 1;
                     return (
-                      <tr key={i.id} onClick={() => setSelectedId(i.id)} className={`cursor-pointer border-b border-gold-hair ${i.id === selectedId ? 'bg-[#261a12]' : 'hover:bg-surface-2'}`}>
+                      <tr key={i.id} onClick={() => setSelectedId(i.id)} className={`cursor-pointer border-b border-gold-hair ${i.id === selectedId ? 'bg-raised' : 'hover:bg-surface-2'}`}>
                         <td className="px-4 py-3"><button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-cream" onClick={() => setSelectedId(i.id)}>
                           <span className="block font-semibold">{i.name}</span><span className="text-xs text-faint">{i.category}{i.supplier ? ` · ${i.supplier}` : ''}</span></button></td>
                         <td className="px-4 py-3"><div className="flex items-center gap-2.5">
-                          <div className="h-2 w-24 overflow-hidden rounded bg-[#2e2118]"><div className="h-full" style={{ width: `${Math.round(ratio * 100)}%`, background: s.bar }} /></div>
+                          <div className="h-2 w-24 overflow-hidden rounded bg-raised"><div className="h-full" style={{ width: `${Math.round(ratio * 100)}%`, background: s.bar }} /></div>
                           <span className="font-semibold">{amount(i.onHand, i.unit)}</span><span className="text-faint">/ {amount(i.parLevel, i.unit)}</span></div></td>
                         <td className="px-4 py-3">{taka(i.unitCost)}/{i.unit}</td>
                         <td className="px-4 py-3">{i.usedPerDay > 0 ? amount(i.usedPerDay, i.unit) : '—'}</td>
@@ -291,8 +290,8 @@ export function StockScreen() {
               {dishes.map((d) => (
                 <li key={d.id}>
                   <button type="button" onClick={() => setDishId(d.id)} aria-pressed={d.id === dishId}
-                    className={`flex w-full cursor-pointer flex-col gap-1.5 rounded-md border p-3.5 text-left text-cream ${d.id === dishId ? 'border-[#e8b77d] bg-[#261a12]' : 'border-gold-line bg-surface-2'}`}>
-                    <span className="font-display text-xl font-medium">{d.name}</span>
+                    className={`flex w-full cursor-pointer flex-col gap-1.5 rounded-md border p-3.5 text-left text-cream ${d.id === dishId ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
+                    <span className="font-display text-xl font-light">{d.name}</span>
                     <span className="text-xs text-muted">
                       {d.foodCost === null ? 'No recipe yet' : `Food cost ${taka(d.foodCost)} · ${Math.round((d.foodCost / d.price) * 100)}%`}
                       {d.portionsLeft !== null && ` · ${d.portionsLeft} left`}

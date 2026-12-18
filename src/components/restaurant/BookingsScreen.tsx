@@ -1,7 +1,7 @@
 import React from 'react';
 import { clockTime, minutesSince, useNow, usePolling } from '../../lib/format';
 import type { AvailableTable, Reservation, WaitlistEntry } from '../../types';
-import { ErrorNote, Motif } from '../ui';
+import { ErrorNote } from '../ui';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
@@ -15,10 +15,10 @@ const SLOTS = ((CLOSE_HOUR - OPEN_HOUR) * 60) / SLOT_MINUTES;
 const DURATIONS = [60, 90, 120, 150, 180];
 
 const BLOCK_STYLES: Record<Reservation['status'], string> = {
-  booked: 'border-[1.5px] border-[#e8b77d] bg-[#261a12] text-cream',
-  seated: 'bg-[#8dbf8f] text-[#0f1a10]',
-  completed: 'bg-[#2a1d14] text-muted',
-  no_show: 'border border-dashed border-[#8a5a4a] bg-transparent text-danger',
+  booked: 'border-[1.5px] border-gold bg-raised text-cream',
+  seated: 'bg-sage text-on-light',
+  completed: 'bg-raised text-muted',
+  no_show: 'border border-dashed border-ember/40 bg-transparent text-danger',
   cancelled: 'hidden',
 };
 const STATUS_LABEL: Record<Reservation['status'], string> = {
@@ -99,7 +99,7 @@ function BookingForm({ day, draft: initial, onDone, onCancel }: { day: Date; dra
     <div role="dialog" aria-modal="true" aria-labelledby="booking-title" className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <form onSubmit={submit} className="panel flex max-h-[92vh] w-full max-w-xl flex-col gap-4 overflow-auto p-6">
-        <h2 id="booking-title" className="m-0 font-display text-3xl italic">{draft.id ? 'Change booking' : 'New booking'}</h2>
+        <h2 id="booking-title" className="m-0 font-display text-3xl">{draft.id ? 'Change booking' : 'New booking'}</h2>
         <p className="m-0 text-sm text-muted">{day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <ErrorNote message={error} />
         <div className="grid gap-3 sm:grid-cols-3">
@@ -124,8 +124,8 @@ function BookingForm({ day, draft: initial, onDone, onCancel }: { day: Date; dra
             <div role="radiogroup" aria-label="Table" className="flex flex-wrap gap-2">
               {tables.map((t) => (
                 <button key={t.tableId} type="button" role="radio" aria-checked={draft.tableId === t.tableId} onClick={() => setDraft({ ...draft, tableId: t.tableId })}
-                  className={`flex min-h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center rounded-md px-3 ${draft.tableId === t.tableId ? 'border-2 border-[#e8b77d] bg-[#261a12] text-[#e8b77d]' : 'border border-gold-line bg-surface-2 text-cream'}`}>
-                  <span className="font-display text-xl font-semibold">{t.label}</span>
+                  className={`flex min-h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center rounded-md px-3 ${draft.tableId === t.tableId ? 'border-2 border-gold bg-raised text-gold' : 'border border-gold-line bg-surface-2 text-cream'}`}>
+                  <span className="font-display text-xl font-light">{t.label}</span>
                   <span className="text-[11px] text-muted">{t.seats} seats</span>
                 </button>
               ))}
@@ -163,15 +163,15 @@ function SeatDialog({ entry, onDone, onCancel }: { entry: WaitlistEntry; onDone:
     <div role="dialog" aria-modal="true" aria-labelledby="seat-title" className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <div className="panel flex w-full max-w-md flex-col gap-4 p-6">
-        <h2 id="seat-title" className="m-0 font-display text-3xl italic">Seat {entry.guestName}</h2>
+        <h2 id="seat-title" className="m-0 font-display text-3xl">Seat {entry.guestName}</h2>
         <p className="m-0 text-sm text-muted">{entry.partySize} guests. Choose a free table.</p>
         <ErrorNote message={error} />
         <div className="flex flex-wrap gap-2">
           {floor && free.length === 0 && <p className="m-0 text-sm text-warn">No free table fits {entry.partySize} right now.</p>}
           {free.map((t) => (
             <button key={t.tableId} type="button" onClick={() => void seat(t.tableId)}
-              className={`flex min-h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center rounded-md border px-3 text-cream ${t.state === 'reserved' ? 'border-dashed border-[#e8b77d] bg-transparent' : 'border-gold-line bg-surface-2'}`}>
-              <span className="font-display text-xl font-semibold">{t.label}</span>
+              className={`flex min-h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center rounded-md border px-3 text-cream ${t.state === 'reserved' ? 'border-dashed border-gold bg-transparent' : 'border-gold-line bg-surface-2'}`}>
+              <span className="font-display text-xl font-light">{t.label}</span>
               <span className="text-[11px] text-muted">{t.seats} seats{t.state === 'reserved' ? ' · booked soon' : ''}</span>
             </button>
           ))}
@@ -207,7 +207,7 @@ function Waitlist() {
   return (
     <section aria-labelledby="waitlist-title" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 id="waitlist-title" className="m-0 font-display text-3xl font-medium italic">Waitlist</h2>
+        <h2 id="waitlist-title" className="m-0 font-display text-3xl font-light">Waitlist</h2>
         <span className="text-[13px] text-muted">{entries?.length ?? 0} waiting</span>
       </div>
       <ErrorNote message={error ?? actionError} />
@@ -215,7 +215,7 @@ function Waitlist() {
         const waited = minutesSince(w.addedAt, now);
         return (
           <div key={w.id} className="flex flex-col gap-2.5 rounded-md border border-gold-line bg-surface-2 p-3.5">
-            <div className="flex justify-between gap-2"><span className="font-semibold">{w.guestName}</span><span className="text-[13px] font-semibold text-[#e8b77d]">{w.partySize} ppl</span></div>
+            <div className="flex justify-between gap-2"><span className="font-semibold">{w.guestName}</span><span className="text-[13px] font-semibold text-gold">{w.partySize} ppl</span></div>
             <div className={`text-xs ${waited > w.quotedMinutes ? 'text-warn' : 'text-muted'}`}>
               Waiting {waited} min · quoted {w.quotedMinutes} min{w.phone && ` · ${w.phone}`}
             </div>
@@ -255,9 +255,9 @@ function BookingDetail({ booking, onEdit, onChanged, onClose }: { booking: Reser
   const upcoming = booking.status === 'booked' && can.book(role);
   return (
     <section aria-labelledby="booking-detail" className="flex flex-col gap-3">
-      <button type="button" onClick={onClose} className="w-fit cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold uppercase tracking-[0.12em] text-[#e8b77d]">← Waitlist</button>
+      <button type="button" onClick={onClose} className="w-fit cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold uppercase tracking-[0.12em] text-gold">← Waitlist</button>
       <span className="eyebrow">{STATUS_LABEL[booking.status]} · Table {booking.tableLabel}</span>
-      <h2 id="booking-detail" className="m-0 font-display text-[34px] font-medium italic leading-tight">{booking.guestName}</h2>
+      <h2 id="booking-detail" className="m-0 font-display text-[34px] font-light leading-tight">{booking.guestName}</h2>
       <dl className="m-0 flex flex-col text-sm">
         {[['Time', `${clockTime(booking.startsAt)} to ${clockTime(booking.endsAt)}`], ['Guests', String(booking.partySize)], ['Phone', booking.phone || '—'], ['Note', booking.note || '—'], ['Booked by', booking.createdByName ?? '—']].map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 border-b border-gold-hair py-2.5"><dt className="text-muted">{k}</dt><dd className="m-0 text-right">{v}</dd></div>
@@ -322,7 +322,7 @@ export function BookingsScreen() {
   return (
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <main className="flex min-w-0 flex-[999_1_620px] flex-col gap-5 px-6 py-6 sm:px-8">
-        <ScreenHeader title={<>Reservations <Motif name="anise" className="h-8 w-8 text-gold-soft opacity-70" /></>}>
+        <ScreenHeader title={<>Reservations</>}>
           <div className="flex flex-wrap items-center gap-2.5">
             <button type="button" className="btn min-h-11 px-3.5" aria-label="Previous day" onClick={() => setOffset(offset - 1)}>‹</button>
             <button type="button" className="btn min-h-11 px-3.5" onClick={() => setOffset(0)} disabled={offset === 0}>Today</button>
@@ -334,10 +334,10 @@ export function BookingsScreen() {
           <span className="font-semibold text-cream">{day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
           <span><span className="font-semibold text-cream">{visible.length}</span> bookings</span>
           <span><span className="font-semibold text-cream">{covers}</span> covers</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px] border-[1.5px] border-[#e8b77d]" />Booked</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px] bg-[#8dbf8f]" />Seated</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px] bg-[#2a1d14]" />Finished</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px] border border-dashed border-[#8a5a4a]" />No-show</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px] border-[1.5px] border-gold" />Booked</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px] bg-sage" />Seated</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px] bg-raised" />Finished</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px] border border-dashed border-ember/40" />No-show</span>
         </div>
         <ErrorNote message={error} />
         {floor && tables.length === 0 ? <p className="text-muted">Add tables in Setup first.</p> : (
@@ -353,7 +353,7 @@ export function BookingsScreen() {
               {tables.map((t) => (
                 <div key={t.id} className="relative flex h-[54px] border-b border-gold-hair">
                   <span className="sticky left-0 z-10 flex flex-none flex-col justify-center bg-surface pl-3.5" style={{ width: LABEL_WIDTH }}>
-                    <span className="font-display text-lg font-semibold leading-none">{t.label}</span>
+                    <span className="font-display text-lg font-light leading-none">{t.label}</span>
                     <span className="text-[10px] text-faint">{t.seats} seats</span>
                   </span>
                   <div className={`relative flex-1 ${can.book(role) ? 'cursor-copy' : ''}`} onClick={(e) => onRowClick(e, t.id)}
@@ -386,7 +386,6 @@ export function BookingsScreen() {
 
       <aside className="relative isolate flex w-full flex-col gap-4 overflow-hidden border-l border-gold-hair bg-surface px-6 py-7 lg:w-[330px] lg:flex-none">
         <div aria-hidden="true" className="kantha absolute inset-x-0 top-0 -z-10" />
-        <Motif name="mint" className="pointer-events-none absolute -bottom-6 -right-10 -z-10 h-44 w-44 text-gold opacity-[0.08]" />
         <div className="pt-3">
           {selected ? (
             <BookingDetail booking={selected} onClose={() => setSelectedId(null)} onChanged={() => void refresh()}

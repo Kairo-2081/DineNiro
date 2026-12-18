@@ -1,11 +1,10 @@
 import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import type { MenuItem, Order, OrderLine, Station } from '../../types';
-import { ErrorNote, Motif } from '../ui';
+import { ErrorNote } from '../ui';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
-const STATION_MOTIF: Record<Station, 'chili' | 'steam' | 'mint' | 'cardamom'> = { kitchen: 'chili', tandoor: 'steam', bar: 'mint', dessert: 'cardamom' };
 const TICKET_LABEL = { new: 'In queue', cooking: 'Cooking', ready: 'Ready', served: 'Served' } as const;
 
 /** Choosing options and a note for one dish before it goes on the ticket. */
@@ -18,13 +17,13 @@ function DishSheet({ item, onAdd, onClose }: { item: MenuItem; onAdd: (optionIds
     <div role="dialog" aria-modal="true" aria-labelledby="dish-title" className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <form className="panel flex w-full max-w-md flex-col gap-4 p-6" onSubmit={(e) => { e.preventDefault(); onAdd(chosen, quantity, note.trim()); }}>
-        <h2 id="dish-title" className="m-0 font-display text-3xl italic">{item.name}</h2>
+        <h2 id="dish-title" className="m-0 font-display text-3xl">{item.name}</h2>
         {item.options.length > 0 && (
           <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
             <legend className="eyebrow mb-2">Options</legend>
             {item.options.map((o) => (
               <label key={o.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
-                <input type="checkbox" className="h-5 w-5 accent-[#e8b77d]" checked={chosen.includes(o.id)}
+                <input type="checkbox" className="h-5 w-5 accent-gold" checked={chosen.includes(o.id)}
                   onChange={() => setChosen(chosen.includes(o.id) ? chosen.filter((id) => id !== o.id) : [...chosen, o.id])} />
                 <span className="flex-1">{o.name}</span>
                 {o.priceDelta > 0 && <span className="text-muted">+{taka(o.priceDelta)}</span>}
@@ -35,11 +34,11 @@ function DishSheet({ item, onAdd, onClose }: { item: MenuItem; onAdd: (optionIds
         <label className="field">Note for the kitchen<input className="input" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. no green chilli" /></label>
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-4">
-            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-[#5a4430] bg-surface text-xl text-cream" aria-label="One fewer" onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button>
+            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One fewer" onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button>
             <span className="min-w-6 text-center text-xl font-semibold">{quantity}</span>
-            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-[#5a4430] bg-surface text-xl text-cream" aria-label="One more" onClick={() => setQuantity(Math.min(99, quantity + 1))}>+</button>
+            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One more" onClick={() => setQuantity(Math.min(99, quantity + 1))}>+</button>
           </span>
-          <span className="text-lg font-semibold text-[#e8b77d]">{taka(unit * quantity)}</span>
+          <span className="text-lg font-semibold text-gold">{taka(unit * quantity)}</span>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <button type="button" className="btn" onClick={onClose}>Cancel</button>
@@ -61,11 +60,11 @@ function LineRow({ line, order, onChange }: { line: OrderLine; order: Order; onC
   return (
     <li className={`flex flex-col gap-2 border-b border-gold-hair py-3.5 ${line.status === 'void' ? 'opacity-50' : ''}`}>
       <div className="flex justify-between gap-3 text-[15px] font-medium">
-        <span className={line.status === 'void' ? 'line-through' : ''}><span className="text-[#e8b77d]">{line.quantity}×</span> {line.name}</span>
+        <span className={line.status === 'void' ? 'line-through' : ''}><span className="text-gold">{line.quantity}×</span> {line.name}</span>
         <span>{taka(line.unitPrice * line.quantity)}</span>
       </div>
       {(line.options.length > 0 || line.note) && (
-        <span className="text-[13px] italic text-[#e8b77d]">{[...line.options, line.note].filter(Boolean).join(' · ')}</span>
+        <span className="text-[13px] text-gold">{[...line.options, line.note].filter(Boolean).join(' · ')}</span>
       )}
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-muted">
@@ -73,10 +72,10 @@ function LineRow({ line, order, onChange }: { line: OrderLine; order: Order; onC
         </span>
         {isDraft && can.order(role) && (
           <span className="flex items-center gap-3">
-            <button type="button" aria-label={`Remove one ${line.name}`} className="h-11 w-11 cursor-pointer rounded-full border border-[#5a4430] bg-surface-2 text-xl text-cream"
+            <button type="button" aria-label={`Remove one ${line.name}`} className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream"
               onClick={() => void act(() => calls.setQuantity(order.id, line.id, line.quantity - 1))}>−</button>
             <span className="min-w-5 text-center font-semibold">{line.quantity}</span>
-            <button type="button" aria-label={`Add one ${line.name}`} className="h-11 w-11 cursor-pointer rounded-full border border-[#5a4430] bg-surface-2 text-xl text-cream"
+            <button type="button" aria-label={`Add one ${line.name}`} className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream"
               onClick={() => void act(() => calls.setQuantity(order.id, line.id, Math.min(99, line.quantity + 1)))}>+</button>
           </span>
         )}
@@ -130,7 +129,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-4 px-6 py-6 sm:px-8">
         <ScreenHeader
-          back={<button type="button" onClick={() => go({ name: 'floor' })} className="w-fit cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold uppercase tracking-[0.12em] text-[#e8b77d]">← Floor</button>}
+          back={<button type="button" onClick={() => go({ name: 'floor' })} className="w-fit cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold uppercase tracking-[0.12em] text-gold">← Floor</button>}
           title={<>Table {order?.tableLabel ?? '…'} <span className="font-sans text-base font-normal not-italic text-muted">· {order?.guests ?? '–'} guests{order?.serverName ? ` · ${order.serverName}` : ''}</span></>}>
           {editable && (
             <label className="flex h-12 w-60 items-center gap-2.5 rounded border border-gold-line bg-surface-2 px-3.5 text-muted">
@@ -147,7 +146,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
             <div role="tablist" aria-label="Menu category" className="flex gap-2 overflow-x-auto pb-0.5">
               {[{ id: 'all', name: 'All' }, ...(menu ?? [])].map((c) => (
                 <button key={c.id} type="button" role="tab" aria-selected={category === c.id} onClick={() => setCategory(c.id)}
-                  className={`min-h-11 flex-none cursor-pointer whitespace-nowrap rounded-full border px-5 text-[13px] font-medium ${category === c.id ? 'border-[#efe4d2] bg-[#efe4d2] text-[#1a0f08]' : 'border-gold-line bg-surface-2 text-muted'}`}>{c.name}</button>
+                  className={`min-h-11 flex-none cursor-pointer whitespace-nowrap rounded-full border px-5 text-[13px] font-medium ${category === c.id ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{c.name}</button>
               ))}
             </div>
             {menu && items.length === 0 && <p className="text-muted">{menu.length ? 'No dishes match.' : 'The menu is empty. Owners and managers add dishes in Setup.'}</p>}
@@ -156,18 +155,17 @@ export function OrderScreen({ orderId }: { orderId: string }) {
                 <button key={item.id} type="button" disabled={!item.available || busy}
                   onClick={() => (item.options.length ? setPicking(item) : void add(item))}
                   aria-label={item.available ? `Add ${item.name}, ${taka(item.price)}` : `${item.name}, sold out`}
-                  className="panel relative isolate flex min-h-[118px] cursor-pointer flex-col justify-between gap-2.5 overflow-hidden p-4 text-left text-cream hover:border-[rgb(216_179_124/0.6)] disabled:cursor-not-allowed disabled:bg-[#150e09] disabled:text-[#8c7a68]">
-                  <Motif name={STATION_MOTIF[item.station]} className="pointer-events-none absolute -bottom-4 -right-4 -z-10 h-24 w-24 text-gold opacity-[0.17]" />
+                  className="panel relative isolate flex min-h-[118px] cursor-pointer flex-col justify-between gap-2.5 overflow-hidden p-4 text-left text-cream hover:border-line disabled:cursor-not-allowed disabled:bg-ink-deep disabled:text-faint">
                   <span className="flex flex-col gap-1.5">
-                    <span className="font-display text-[23px] font-medium leading-tight">{item.name}</span>
+                    <span className="font-display text-[23px] font-light leading-tight">{item.name}</span>
                     {item.description && <span className="text-xs leading-snug text-muted">{item.description}</span>}
                   </span>
                   <span className="flex items-center justify-between gap-2">
-                    <span className={`text-[15px] font-semibold ${item.available ? 'text-[#e8b77d]' : ''}`}>{taka(item.price)}</span>
-                    {!item.available && <span className="rounded-full border border-[#5a4430] px-2 py-1 text-[11px] font-semibold text-muted">Sold out</span>}
+                    <span className={`text-[15px] font-semibold ${item.available ? 'text-gold' : ''}`}>{taka(item.price)}</span>
+                    {!item.available && <span className="rounded-full border border-line px-2 py-1 text-[11px] font-semibold text-muted">Sold out</span>}
                     {item.available && item.portionsLeft !== null && item.portionsLeft <= 5 ? (
-                      <span className="rounded-full bg-[#a9532a] px-2 py-1 text-[11px] font-semibold text-[#fff1e2]">{item.portionsLeft === 0 ? 'Check stock' : `${item.portionsLeft} left`}</span>
-                    ) : item.available && item.options.length > 0 && <span className="rounded-full border border-gold-soft px-2 py-1 text-[11px] font-semibold text-[#e8b77d]">Options</span>}
+                      <span className="rounded-full bg-ember px-2 py-1 text-[11px] font-semibold text-on-light">{item.portionsLeft === 0 ? 'Check stock' : `${item.portionsLeft} left`}</span>
+                    ) : item.available && item.options.length > 0 && <span className="rounded-full border border-gold-soft px-2 py-1 text-[11px] font-semibold text-gold">Options</span>}
                   </span>
                 </button>
               ))}
@@ -183,7 +181,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
       <aside aria-label="Order ticket" className="relative isolate flex w-full flex-col border-l border-gold-hair bg-surface lg:h-screen lg:w-[380px] lg:flex-none lg:sticky lg:top-0">
         <div aria-hidden="true" className="kantha" />
         <div className="flex items-baseline justify-between border-b border-gold-hair px-6 pb-3.5 pt-5">
-          <h2 className="m-0 font-display text-3xl font-medium italic">Ticket</h2>
+          <h2 className="m-0 font-display text-3xl font-light">Ticket</h2>
           <span className="eyebrow">{order?.status === 'billed' ? 'Bill printed' : order?.status ?? ''}</span>
         </div>
         <div className="min-h-0 flex-1 overflow-auto px-6 py-2">

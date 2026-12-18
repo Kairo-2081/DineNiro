@@ -1,7 +1,7 @@
 import React from 'react';
 import { clockTime, taka, usePolling } from '../../lib/format';
 import { PAYMENT_METHODS, type PaymentMethod, type Receipt } from '../../types';
-import { ErrorNote, Motif } from '../ui';
+import { ErrorNote } from '../ui';
 import { BrandMark } from '../brand';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
@@ -17,8 +17,8 @@ function PrintedReceipt({ receipt }: { receipt: Receipt }) {
     <div className={`flex justify-between gap-2 ${strong ? 'text-[15px] font-semibold' : ''}`}><span>{label}</span><span>{value}</span></div>
   );
   return (
-    <div className="print-area mx-auto flex w-[310px] flex-col gap-2.5 bg-[#fbf7f0] px-4 pb-6 pt-5 font-mono text-xs leading-relaxed text-[#1a0f08] shadow-[0_10px_30px_rgb(0_0_0/0.45)]">
-      <div className="text-center font-display text-[26px] font-semibold leading-none">{restaurant.name}</div>
+    <div className="print-area mx-auto flex w-[310px] flex-col gap-2.5 bg-[#fbf7f0] px-4 pb-6 pt-5 font-mono text-xs leading-relaxed text-on-light shadow-[0_10px_30px_rgb(0_0_0/0.45)]">
+      <div className="text-center font-display text-[26px] font-light leading-none">{restaurant.name}</div>
       <div className="text-center">{restaurant.address}, {restaurant.area}<br />{restaurant.phone}{restaurant.vatBin && <><br />BIN {restaurant.vatBin}</>}</div>
       <div className="border-t border-dashed border-[#6b5643]" />
       {!paid && <div className="text-center font-semibold">BILL: NOT A RECEIPT</div>}
@@ -91,11 +91,11 @@ function PaymentForm({ receipt, onPaid }: { receipt: Receipt; onPaid: (r: Receip
         <div className="flex items-center justify-between rounded-md border border-gold-line bg-surface px-4 py-3">
           <span className="text-[15px]">Ways</span>
           <span className="flex items-center gap-4">
-            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-[#5a4430] bg-surface-2 text-xl text-cream" aria-label="One fewer way" onClick={() => setWays(Math.max(1, ways - 1))}>−</button>
+            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream" aria-label="One fewer way" onClick={() => setWays(Math.max(1, ways - 1))}>−</button>
             <span className="min-w-6 text-center text-xl font-semibold">{ways}</span>
-            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-[#5a4430] bg-surface-2 text-xl text-cream" aria-label="One more way" onClick={() => setWays(Math.min(20, ways + 1))}>+</button>
+            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream" aria-label="One more way" onClick={() => setWays(Math.min(20, ways + 1))}>+</button>
           </span>
-          <span className="text-lg font-semibold text-[#e8b77d]">{ways > 1 ? `${taka(Math.ceil((bill.total / ways) * 100) / 100)} each` : 'Whole bill'}</span>
+          <span className="text-lg font-semibold text-gold">{ways > 1 ? `${taka(Math.ceil((bill.total / ways) * 100) / 100)} each` : 'Whole bill'}</span>
         </div>
       </div>
       <div className="flex flex-col gap-2.5">
@@ -103,7 +103,7 @@ function PaymentForm({ receipt, onPaid }: { receipt: Receipt; onPaid: (r: Receip
         <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-4 gap-2.5">
           {PAYMENT_METHODS.map((m) => (
             <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)}
-              className={`min-h-16 cursor-pointer rounded-md text-[15px] font-semibold ${method === m ? 'border-2 border-[#e8b77d] bg-[#261a12] text-[#e8b77d]' : 'border border-gold-line bg-surface-2 text-cream'}`}>
+              className={`min-h-16 cursor-pointer rounded-md text-[15px] font-semibold ${method === m ? 'border-2 border-gold bg-raised text-gold' : 'border border-gold-line bg-surface-2 text-cream'}`}>
               {METHOD_LABELS[m]}
             </button>
           ))}
@@ -154,8 +154,8 @@ function BillDetail({ billId, onChanged }: { billId: string; onChanged: () => vo
       </div>
       <div className="flex min-w-[300px] flex-1 flex-col gap-5">
         <div className="flex items-baseline justify-between">
-          <h2 className="m-0 font-display text-4xl italic">Table {bill.tableLabel}</h2>
-          <span className="text-[28px] font-semibold text-[#e8b77d]">{taka(bill.total)}</span>
+          <h2 className="m-0 font-display text-4xl">Table {bill.tableLabel}</h2>
+          <span className="text-[28px] font-semibold text-gold">{taka(bill.total)}</span>
         </div>
         {bill.status === 'paid' ? (
           <p className="m-0 rounded bg-ok-bg px-4 py-3 text-ok">Paid in full at {clockTime(bill.paidAt!)}. The table is free again.</p>
@@ -189,7 +189,6 @@ export function BillsScreen({ billId }: { billId?: string }) {
   return (
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <aside aria-label="Bills" className="relative isolate flex w-full flex-col gap-4 border-r border-gold-hair bg-surface px-5 py-6 lg:w-[320px] lg:flex-none">
-        <Motif name="cardamom" className="pointer-events-none absolute -bottom-6 -right-6 -z-10 h-32 w-32 text-gold opacity-10" />
         <ScreenHeader title="Bills" />
         <ErrorNote message={error} />
         {bills?.length === 0 && <p className="m-0 text-sm text-muted">No bills yet today. Print one from a table's order.</p>}
@@ -197,7 +196,7 @@ export function BillsScreen({ billId }: { billId?: string }) {
           {bills?.map((b) => (
             <li key={b.id}>
               <button type="button" onClick={() => go({ name: 'bills', billId: b.id })} aria-current={b.id === selected ? 'true' : undefined}
-                className={`flex w-full cursor-pointer items-center gap-3 border-0 border-b border-gold-hair bg-transparent px-2 py-3 text-left text-cream ${b.id === selected ? 'bg-[#261a12]' : 'hover:bg-surface-2'}`}>
+                className={`flex w-full cursor-pointer items-center gap-3 border-0 border-b border-gold-hair bg-transparent px-2 py-3 text-left text-cream ${b.id === selected ? 'bg-raised' : 'hover:bg-surface-2'}`}>
                 <span className="flex flex-1 flex-col gap-1">
                   <span className="text-sm font-semibold">#{String(b.number).padStart(4, '0')} · Table {b.tableLabel}</span>
                   <span className="text-xs text-faint">{clockTime(b.paidAt ?? b.createdAt)} · {b.status === 'paid' ? (b.methods || 'paid') : b.paid > 0 ? `${taka(b.paid)} paid` : 'waiting'}</span>
