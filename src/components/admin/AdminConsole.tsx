@@ -2,7 +2,7 @@ import React from 'react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import type { PlatformStats, RestaurantStatus, RestaurantStatusChange, RestaurantSummary } from '../../types';
-import { ErrorNote, formatDate, HeroBand, Initials, Motif, StatusBadge, TopBar } from '../ui';
+import { ErrorNote, formatDate, HeroBand, Initials, StatusBadge, TopBar } from '../ui';
 
 const TABS: { status: RestaurantStatus; label: string }[] = [
   { status: 'pending', label: 'Pending' },
@@ -44,7 +44,7 @@ function RestaurantCard({ restaurant, onChanged }: { restaurant: RestaurantSumma
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 className="m-0 font-display text-[28px] font-medium leading-tight">{restaurant.name}</h3>
+            <h3 className="m-0 font-display text-[28px] font-light leading-tight">{restaurant.name}</h3>
             <StatusBadge status={restaurant.status} />
           </div>
           <p className="m-0 text-sm text-muted">
@@ -125,7 +125,7 @@ export function AdminConsole() {
   return (
     <div className="min-h-screen">
       <TopBar>
-        <span className="rounded-[3px] border border-[#5a4430] px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-soft">Platform admin</span>
+        <span className="rounded-[3px] border border-line px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-soft">Platform admin</span>
         <span className="flex-1" />
         <span className="text-sm text-muted">{session?.account.name}</span>
         <button type="button" className="btn" onClick={() => void logout()}>Sign out</button>
@@ -145,7 +145,7 @@ export function AdminConsole() {
             <button key={t.status} type="button" role="tab" aria-selected={tab === t.status} onClick={() => setTab(t.status)}
               className={`-mb-px flex min-h-11 cursor-pointer items-center gap-2 border-0 border-b-2 bg-transparent px-1 text-sm font-medium ${tab === t.status ? 'border-gold text-cream' : 'border-transparent text-muted hover:text-cream'}`}>
               {t.label}
-              <span className="rounded-full bg-[#261a12] px-2 py-0.5 text-xs font-semibold text-[#e8b77d]">{count(t.status)}</span>
+              <span className="rounded-full bg-raised px-2 py-0.5 text-xs font-semibold text-gold">{count(t.status)}</span>
             </button>
           ))}
         </div>
@@ -154,16 +154,15 @@ export function AdminConsole() {
           <section aria-label="Restaurants" className="flex min-w-0 flex-[999_1_620px] flex-col gap-3.5">
             {restaurants === null && <p className="text-muted">Loading…</p>}
             {restaurants?.length === 0 && (
-              <p className="m-0 rounded-md border border-dashed border-[rgb(216_179_124/0.22)] p-10 text-center text-muted">No restaurants in this list.</p>
+              <p className="m-0 rounded-md border border-dashed border-line p-10 text-center text-muted">No restaurants in this list.</p>
             )}
             {restaurants?.map((r) => <RestaurantCard key={r.id} restaurant={r} onChanged={() => void load()} />)}
           </section>
 
           <aside aria-label="Audit trail" className="relative isolate flex flex-[1_1_320px] flex-col gap-3.5 overflow-hidden rounded-sm bg-raised px-6 py-7">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-[rgb(216_179_124/0.38)]" />
-            <Motif name="anise" className="pointer-events-none absolute -right-8 -top-8 -z-10 h-36 w-36 text-gold opacity-10" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-line" />
             <span className="eyebrow">Audit trail</span>
-            <h2 className="m-0 font-display text-[30px] font-medium italic leading-tight">Status changes</h2>
+            <h2 className="m-0 font-display text-[30px] font-light leading-tight">Status changes</h2>
             {audit.length === 0 && <p className="m-0 text-sm text-muted">Nothing yet.</p>}
             {audit.map((change) => (
               <div key={change.id} className="flex flex-col gap-1 border-b border-gold-hair py-2.5">

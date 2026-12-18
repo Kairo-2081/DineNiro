@@ -109,7 +109,7 @@ export function StaffManager({ restaurantId, myRole, myUserId }: Props) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-2">
           <span className="eyebrow">{active.length} active</span>
-          <h2 id="team-title" className="m-0 font-display text-4xl font-medium italic">Team</h2>
+          <h2 id="team-title" className="m-0 font-display text-4xl font-light">Team</h2>
         </div>
         {!adding && <button type="button" className="btn btn-gold" onClick={() => setAdding(true)}>Add staff member</button>}
       </div>

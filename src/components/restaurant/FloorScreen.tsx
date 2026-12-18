@@ -1,19 +1,19 @@
 import React from 'react';
 import { clockTime, minutesSince, taka, useNow, usePolling } from '../../lib/format';
 import type { FloorTable, TableState } from '../../types';
-import { ErrorNote, Motif } from '../ui';
+import { ErrorNote } from '../ui';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
 /** Colours from the design. Every state also shows its name in words, so colour is never the only signal. */
 export const TABLE_STATES: Record<TableState, { label: string; tile: string; chip: string }> = {
   free: { label: 'Free', tile: 'border-[1.5px] border-dashed border-[#8c7560] bg-transparent text-[#d9c8b4]', chip: 'border border-dashed border-[#8c7560] text-[#d9c8b4]' },
-  reserved: { label: 'Reserved', tile: 'border-2 border-[#e8b77d] bg-[#261a12] text-[#e8b77d]', chip: 'border-2 border-[#e8b77d] bg-[#261a12] text-[#e8b77d]' },
-  seated: { label: 'Seated', tile: 'border-[1.5px] border-[#e8b77d] bg-[#e8b77d] text-[#1a0f08]', chip: 'bg-[#e8b77d] text-[#1a0f08]' },
-  cooking: { label: 'Cooking', tile: 'border-[1.5px] border-[#a9532a] bg-[#a9532a] text-[#fff1e2]', chip: 'bg-[#a9532a] text-[#fff1e2]' },
-  ready: { label: 'Food ready', tile: 'border-[1.5px] border-[#8dbf8f] bg-[#8dbf8f] text-[#0f1a10] animate-pulse', chip: 'bg-[#8dbf8f] text-[#0f1a10]' },
-  served: { label: 'Served', tile: 'border-[1.5px] border-[#c9d9b8] bg-[#c9d9b8] text-[#0f1a10]', chip: 'bg-[#c9d9b8] text-[#0f1a10]' },
-  bill: { label: 'Bill printed', tile: 'border-[1.5px] border-[#8db4cc] bg-[#8db4cc] text-[#0e1820]', chip: 'bg-[#8db4cc] text-[#0e1820]' },
+  reserved: { label: 'Reserved', tile: 'border-2 border-gold bg-raised text-gold', chip: 'border-2 border-gold bg-raised text-gold' },
+  seated: { label: 'Seated', tile: 'border-[1.5px] border-gold bg-gold text-on-light', chip: 'bg-gold text-on-light' },
+  cooking: { label: 'Cooking', tile: 'border-[1.5px] border-ember bg-ember text-on-light', chip: 'bg-ember text-on-light' },
+  ready: { label: 'Food ready', tile: 'border-[1.5px] border-sage bg-sage text-on-light animate-pulse', chip: 'bg-sage text-on-light' },
+  served: { label: 'Served', tile: 'border-[1.5px] border-[#c9d9b8] bg-[#c9d9b8] text-on-light', chip: 'bg-[#c9d9b8] text-on-light' },
+  bill: { label: 'Bill printed', tile: 'border-[1.5px] border-sky bg-sky text-on-light', chip: 'bg-sky text-on-light' },
 };
 
 function TableTile({ table, selected, onSelect, now }: { table: FloorTable; selected: boolean; onSelect: () => void; now: number }) {
@@ -26,7 +26,7 @@ function TableTile({ table, selected, onSelect, now }: { table: FloorTable; sele
     <button type="button" onClick={onSelect} aria-pressed={selected}
       aria-label={`Table ${table.label}, ${s.label}${table.state === 'free' ? `, ${table.seats} seats` : `, ${table.guests} guests`}`}
       className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 ${size} ${table.shape === 'round' ? 'mx-auto aspect-square w-[104px] rounded-full' : 'rounded-lg'} ${s.tile} ${selected ? 'outline-2 outline-offset-4 outline-cream' : ''}`}>
-      <span className="font-display text-[28px] font-semibold leading-none">{table.label}</span>
+      <span className="font-display text-[28px] font-light leading-none">{table.label}</span>
       <span className="text-[11px] font-semibold">{meta}</span>
       {table.unsentItems > 0 && <span className="rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold">{table.unsentItems} not sent</span>}
     </button>
@@ -65,7 +65,7 @@ function SeatPanel({ table, onSeated }: { table: FloorTable; onSeated: (orderId:
     <div className="flex flex-col gap-4">
       <ErrorNote message={error} />
       {booking && (
-        <div className={`flex flex-col gap-2.5 rounded-md border px-4 py-3 ${table.state === 'reserved' ? 'border-[#e8b77d] bg-[#261a12]' : 'border-gold-line bg-surface-2'}`}>
+        <div className={`flex flex-col gap-2.5 rounded-md border px-4 py-3 ${table.state === 'reserved' ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
           <span className="text-sm">Booked at <span className="font-semibold">{clockTime(booking.startsAt)}</span> for {booking.guestName} ({booking.partySize})</span>
           {table.state === 'reserved' && (
             <button type="button" className="btn btn-gold min-h-12" disabled={busy} onClick={() => void seatBooking()}>Seat {booking.guestName}</button>
@@ -76,9 +76,9 @@ function SeatPanel({ table, onSeated }: { table: FloorTable; onSeated: (orderId:
       <div className="flex items-center justify-between rounded-md border border-gold-line bg-surface-2 px-4 py-3">
         <span className="text-sm">Guests</span>
         <span className="flex items-center gap-4">
-          <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-[#5a4430] bg-surface text-xl text-cream" aria-label="One fewer guest" onClick={() => setGuests(Math.max(1, guests - 1))}>−</button>
+          <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One fewer guest" onClick={() => setGuests(Math.max(1, guests - 1))}>−</button>
           <span className="min-w-6 text-center text-xl font-semibold">{guests}</span>
-          <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-[#5a4430] bg-surface text-xl text-cream" aria-label="One more guest" onClick={() => setGuests(Math.min(60, guests + 1))}>+</button>
+          <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One more guest" onClick={() => setGuests(Math.min(60, guests + 1))}>+</button>
         </span>
       </div>
       {guests > table.seats && <p className="m-0 text-sm text-warn">More guests than seats: bring extra chairs.</p>}
@@ -103,7 +103,7 @@ export function FloorScreen() {
   return (
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 px-6 py-6 sm:px-8">
-        <ScreenHeader title={<>Floor <Motif name="steam" className="h-8 w-8 text-gold-soft opacity-70" /></>}>
+        <ScreenHeader title={<>Floor</>}>
           <div className="flex gap-6 text-right text-[13px] text-muted">
             <div><div className="text-xl font-semibold text-cream">{busy.length}/{floor?.length ?? 0}</div>tables seated</div>
             <div><div className="text-xl font-semibold text-cream">{busy.reduce((n, t) => n + (t.guests ?? 0), 0)}</div>covers now</div>
@@ -113,7 +113,7 @@ export function FloorScreen() {
 
         {floor && floor.length === 0 ? (
           <section className="panel flex flex-col items-start gap-3 p-8">
-            <h2 className="m-0 font-display text-3xl italic">No tables yet</h2>
+            <h2 className="m-0 font-display text-3xl">No tables yet</h2>
             <p className="m-0 text-muted">Add your tables and menu in Setup, and they will appear here.</p>
             {can.supervise(role) && <button type="button" className="btn btn-gold" onClick={() => go({ name: 'setup' })}>Go to setup</button>}
           </section>
@@ -123,7 +123,7 @@ export function FloorScreen() {
               <div role="tablist" aria-label="Floor section" className="flex flex-wrap gap-2">
                 {sections.map((s) => (
                   <button key={s} type="button" role="tab" aria-selected={s === activeSection} onClick={() => setSection(s)}
-                    className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium ${s === activeSection ? 'border-[#efe4d2] bg-[#efe4d2] text-[#1a0f08]' : 'border-gold-line bg-surface-2 text-muted'}`}>{s}</button>
+                    className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium ${s === activeSection ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{s}</button>
                 ))}
               </div>
               <div className="flex flex-wrap gap-3.5 text-xs text-muted">
@@ -136,8 +136,7 @@ export function FloorScreen() {
             </div>
             <div className="relative isolate flex-1 overflow-hidden rounded-md border border-gold-line p-6"
               style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 38%, #2A1A10 0%, #110b07 70%)' }}>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-2.5 border border-[rgb(216_179_124/0.22)]" />
-              <Motif name="thali" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 text-gold opacity-[0.06]" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-2.5 border border-line" />
               {!floor ? <p className="text-muted">Loading…</p> : (
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-6">
                   {tables.map((t) => <TableTile key={t.tableId} table={t} now={now} selected={t.tableId === selectedId} onSelect={() => setSelectedId(t.tableId)} />)}
@@ -150,7 +149,6 @@ export function FloorScreen() {
 
       <aside aria-label="Selected table" className="relative isolate flex w-full flex-col gap-5 overflow-hidden border-l border-gold-hair bg-surface px-6 py-7 lg:w-[340px] lg:flex-none">
         <div aria-hidden="true" className="kantha absolute inset-x-0 top-0 -z-10" />
-        <Motif name="anise" className="pointer-events-none absolute -right-12 -top-8 -z-10 h-48 w-48 text-gold opacity-[0.13]" />
         {!selected ? (
           <p className="m-0 pt-6 text-muted">Tap a table to see who is there and what they ordered.</p>
         ) : (
@@ -158,7 +156,7 @@ export function FloorScreen() {
             <div className="flex flex-col gap-2.5 pt-3">
               <span className="eyebrow">{selected.section} · {selected.seats} seats</span>
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="m-0 font-display text-[44px] font-medium italic leading-none">Table {selected.label}</h2>
+                <h2 className="m-0 font-display text-[44px] font-light leading-none">Table {selected.label}</h2>
                 <span className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${TABLE_STATES[selected.state].chip}`}>{TABLE_STATES[selected.state].label}</span>
               </div>
             </div>

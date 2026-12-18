@@ -42,7 +42,7 @@ export function Rail() {
         return (
           <button key={name} type="button" onClick={() => go({ name } as Screen)} aria-current={active ? 'page' : undefined}
             className={`flex h-16 w-[68px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border text-[11px] font-medium transition-colors sm:w-[72px] ${active
-              ? 'border-[rgb(216_179_124/0.35)] bg-gradient-to-b from-[rgb(216_179_124/0.14)] to-[rgb(216_179_124/0.04)] text-[#e8b77d] shadow-[inset_2px_0_0_#d8b37c]'
+              ? 'border-line bg-gradient-to-b from-[rgb(216_179_124/0.14)] to-[rgb(216_179_124/0.04)] text-gold shadow-[inset_2px_0_0_#d8b37c]'
               : 'border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-cream'}`}>
             <Icon name={name} />
             {LABELS[name]}
@@ -50,7 +50,7 @@ export function Rail() {
         );
       })}
       <div className="flex-1" />
-      <span title={session.account.name} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#5a4430] bg-[#261a12] text-[13px] font-semibold">{initials}</span>
+      <span title={session.account.name} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-raised text-[13px] font-semibold">{initials}</span>
       <button type="button" onClick={() => void logout()} className="mt-1 min-h-11 cursor-pointer border-0 bg-transparent text-[11px] font-medium text-muted hover:text-cream">
         Sign out
       </button>
@@ -76,7 +76,7 @@ export function ScreenHeader({ title, children, back }: { title: React.ReactNode
         ) : (
           <span className="eyebrow">{membership.restaurantName}</span>
         )}
-        <h1 className="m-0 flex items-center gap-3 font-display text-[42px] font-medium italic leading-none">{title}</h1>
+        <h1 className="m-0 flex items-center gap-3 font-display text-[42px] font-light leading-none">{title}</h1>
       </div>
       {children}
     </div>

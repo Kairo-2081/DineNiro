@@ -9,8 +9,8 @@ import React from 'react';
 const FORK = 'M-3.5 -17.6V-26.4a.55 .55 0 0 1 1.1 0V-19.2H-1.53V-26.4a.55 .55 0 0 1 1.1 0V-19.2H.43V-26.4a.55 .55 0 0 1 1.1 0V-19.2H2.4V-26.4a.55 .55 0 0 1 1.1 0V-17.6C3.5 -13.5 1.2 -11 .8 -8.5V10C.8 14 1.9 17 1.9 21.5C1.9 24.5 1.1 26 0 26C-1.1 26-1.9 24.5-1.9 21.5C-1.9 17-.8 14-.8 10V-8.5C-1.2 -11-3.5 -13.5-3.5 -17.6Z';
 const SPOON = 'M-.7 -13C-.8 -10-.8 -9-.8 -6V10C-.8 14-1.9 17-1.9 21.5C-1.9 24.5-1.1 26 0 26C1.1 26 1.9 24.5 1.9 21.5C1.9 17 .8 14 .8 10V-6C.8 -9 .8 -10 .7 -13Z';
 
-const BRASS = ['#f6e2b6', '#d8b37c', '#8f6a35'];
-const INK = '#0b0705';
+const BRASS = ['#f8e6c2', '#e2bd86', '#9a7140'];
+const INK = '#140a0c';
 
 function useGradientId() {
   return `dn${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -82,12 +82,12 @@ export function BrandSeal({ size = 240, animate = false, className }: { size?: n
       <circle cx="200" cy="200" r="186" fill="none" stroke={fill} strokeWidth="2.4" />
       <circle cx="200" cy="200" r="178" fill="none" stroke={fill} strokeWidth="0.8" opacity="0.6" />
       <Cutlery fill={fill} background={INK} forkClass="dn-fork" spoonClass="dn-spoon" />
-      <text className="dn-name" x="200" y="246" textAnchor="middle" fontFamily="'Cormorant Garamond', serif" fontWeight="600" fontSize="66" fill="#f4e9da">
-        Dine<tspan fontStyle="italic" fontWeight="500" fill="#d8b37c">Niro</tspan>
+      <text className="dn-name" x="200" y="246" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontWeight="400" fontSize="64" fill="#f6eade">
+        Dine<tspan fontStyle="italic" fontWeight="400" fill="#e2bd86">Niro</tspan>
       </text>
       {/* Solid colour: a gradient sized to its own box can't paint a line with no height. */}
-      <path className="dn-rule" d="M158 268h84" stroke="#d8b37c" strokeWidth="1.2" />
-      <text className="dn-tag" x="201.2" y="298" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="600" fontSize="13" letterSpacing="2.4" fill="#d8b37c">
+      <path className="dn-rule" d="M158 268h84" stroke="#e2bd86" strokeWidth="1.2" />
+      <text className="dn-tag" x="201.2" y="298" textAnchor="middle" fontFamily="Geist, sans-serif" fontWeight="500" fontSize="13" letterSpacing="2.4" fill="#e2bd86">
         FROM THE FLOOR TO THE BILL
       </text>
     </svg>
@@ -99,8 +99,8 @@ export function BrandLockup({ size = 38 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-3">
       <BrandMark size={size} />
-      <span className="font-display font-semibold leading-none text-cream" style={{ fontSize: size * 0.8 }}>
-        Dine<span className="font-medium italic text-gold">Niro</span>
+      <span className="font-display font-light leading-none text-cream" style={{ fontSize: size * 0.8 }}>
+        Dine<span className="text-gold">Niro</span>
       </span>
     </span>
   );

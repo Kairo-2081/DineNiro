@@ -1,7 +1,7 @@
 import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import type { PaymentMethod, ReportSummary, SalesReport } from '../../types';
-import { ErrorNote, Motif } from '../ui';
+import { ErrorNote } from '../ui';
 import { ScreenHeader } from './Rail';
 import { useWorkspace } from './workspace';
 
@@ -111,12 +111,12 @@ export function ReportsScreen() {
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 px-6 py-6 sm:px-8">
-      <ScreenHeader title={<>Reports <Motif name="chili" className="h-8 w-8 text-gold-soft opacity-70" /></>}>
+      <ScreenHeader title={<>Reports</>}>
         <div className="flex flex-wrap items-center gap-2">
           <div role="tablist" aria-label="Date range" className="flex flex-wrap gap-2">
             {RANGES.map((r) => (
               <button key={r.key} type="button" role="tab" aria-selected={key === r.key} onClick={() => setKey(r.key)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${key === r.key ? 'border-[#efe4d2] bg-[#efe4d2] text-[#1a0f08]' : 'border-gold-line bg-surface-2 text-muted'}`}>{r.label}</button>
+                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${key === r.key ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{r.label}</button>
             ))}
           </div>
           <button type="button" className="btn min-h-11" disabled={!report} onClick={exportCsv}>Export CSV</button>
@@ -139,11 +139,11 @@ export function ReportsScreen() {
               <div className="flex flex-wrap gap-5">
                 <section aria-labelledby="sales-chart" className="panel flex min-w-0 flex-[999_1_560px] flex-col gap-4 p-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 id="sales-chart" className="m-0 font-display text-[28px] font-medium italic">Sales by {report.bucket}</h2>
+                    <h2 id="sales-chart" className="m-0 font-display text-[28px] font-light">Sales by {report.bucket}</h2>
                     {peak && <span className="text-xs text-muted">Busiest: {bucketLabel(peak.bucket, report.bucket)} · {taka(peak.total)}</span>}
                   </div>
                   <div className="overflow-x-auto">
-                    <div role="img" aria-label={`Bar chart of sales by ${report.bucket}`} className="flex h-[220px] min-w-full items-end gap-2 border-b border-[rgb(216_179_124/0.22)] pt-2"
+                    <div role="img" aria-label={`Bar chart of sales by ${report.bucket}`} className="flex h-[220px] min-w-full items-end gap-2 border-b border-line pt-2"
                       style={{ width: Math.max(report.series.length * 44, 100) }}>
                       {report.series.map((x) => (
                         <div key={x.bucket} className="flex h-full min-w-8 flex-1 flex-col items-center justify-end gap-1.5" title={`${bucketLabel(x.bucket, report.bucket)}: ${taka(x.total)}, ${x.bills} bills`}>
@@ -159,7 +159,7 @@ export function ReportsScreen() {
                 </section>
 
                 <section aria-labelledby="payment-mix" className="panel flex flex-[1_1_300px] flex-col gap-4 p-6">
-                  <h2 id="payment-mix" className="m-0 font-display text-[28px] font-medium italic">Payment mix</h2>
+                  <h2 id="payment-mix" className="m-0 font-display text-[28px] font-light">Payment mix</h2>
                   <div className="flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
                     {report.payments.map((x) => <div key={x.method} style={{ width: `${(x.amount / totalPaid) * 100}%`, background: METHOD_COLOUR[x.method] }} />)}
                   </div>
@@ -178,17 +178,17 @@ export function ReportsScreen() {
 
               <div className="flex flex-wrap items-start gap-5">
                 <section aria-labelledby="top-dishes" className="panel flex flex-[1_1_340px] flex-col gap-3.5 p-6">
-                  <h2 id="top-dishes" className="m-0 font-display text-[28px] font-medium italic">Top dishes</h2>
+                  <h2 id="top-dishes" className="m-0 font-display text-[28px] font-light">Top dishes</h2>
                   {report.dishes.map((d) => (
                     <div key={d.menuItemId} className="flex flex-col gap-1.5">
                       <div className="flex justify-between gap-3 text-sm"><span>{d.name}</span><span className="text-muted">{d.quantity} sold · <span className="text-cream">{taka(d.sales)}</span></span></div>
-                      <div className="h-1.5 rounded bg-[#2e2118]"><div className="h-full rounded bg-[#e8b77d]" style={{ width: `${(d.sales / topSales) * 100}%` }} /></div>
+                      <div className="h-1.5 rounded bg-[#2e2118]"><div className="h-full rounded bg-gold" style={{ width: `${(d.sales / topSales) * 100}%` }} /></div>
                     </div>
                   ))}
                 </section>
 
                 <section aria-labelledby="staff-table" className="panel flex min-w-0 flex-[999_1_480px] flex-col gap-3 p-6">
-                  <h2 id="staff-table" className="m-0 font-display text-[28px] font-medium italic">Staff</h2>
+                  <h2 id="staff-table" className="m-0 font-display text-[28px] font-light">Staff</h2>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[440px] border-collapse text-sm">
                       <thead><tr className="text-left text-[11px] uppercase tracking-[0.12em] text-gold-soft">
@@ -208,9 +208,9 @@ export function ReportsScreen() {
                 </section>
 
                 <aside aria-labelledby="money-title" className="relative isolate flex flex-[1_1_300px] flex-col gap-1 overflow-hidden rounded-sm bg-raised px-6 py-7">
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-[rgb(216_179_124/0.38)]" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-line" />
                   <span className="eyebrow">For the accounts</span>
-                  <h2 id="money-title" className="m-0 pb-2 font-display text-[28px] font-medium italic">Where the money went</h2>
+                  <h2 id="money-title" className="m-0 pb-2 font-display text-[28px] font-light">Where the money went</h2>
                   <MoneyRow label="Food sales" value={taka(s.foodSales)} />
                   <MoneyRow label="Discounts" value={`−${taka(s.discounts)}`} note={`${s.discountedBills} ${s.discountedBills === 1 ? 'bill' : 'bills'}`} />
                   <MoneyRow label="Net sales" value={taka(s.netSales)} strong />

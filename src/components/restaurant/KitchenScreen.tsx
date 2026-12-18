@@ -2,21 +2,21 @@ import React from 'react';
 import { minutesSince, useNow, usePolling } from '../../lib/format';
 import type { KitchenTicket, Station, TicketStatus } from '../../types';
 import { STATIONS } from '../../types';
-import { ErrorNote, Motif } from '../ui';
+import { ErrorNote } from '../ui';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
 const COLUMNS: { status: TicketStatus; title: string; action: string; button: string }[] = [
-  { status: 'new', title: 'New', action: 'Start', button: 'bg-[#e8b77d] text-[#1a0f08]' },
-  { status: 'cooking', title: 'Cooking', action: 'Mark ready', button: 'bg-[#8dbf8f] text-[#0f1a10]' },
-  { status: 'ready', title: 'Ready to serve', action: 'Served', button: 'border-t border-[rgb(216_179_124/0.22)] bg-[#2a1d14] text-cream' },
+  { status: 'new', title: 'New', action: 'Start', button: 'bg-gold text-on-light' },
+  { status: 'cooking', title: 'Cooking', action: 'Mark ready', button: 'bg-sage text-on-light' },
+  { status: 'ready', title: 'Ready to serve', action: 'Served', button: 'border-t border-line bg-raised text-cream' },
 ];
 
 const LATE_MINUTES = 15;
 const STATION_LABELS: Record<Station, string> = { kitchen: 'Curry', tandoor: 'Tandoor', bar: 'Drinks', dessert: 'Dessert' };
 
 function timerStyle(minutes: number, status: TicketStatus) {
-  if (status !== 'ready' && minutes > LATE_MINUTES) return 'bg-[#b5402a] text-[#fff1e2]';
+  if (status !== 'ready' && minutes > LATE_MINUTES) return 'bg-ember text-on-light';
   if (minutes >= 10) return 'bg-[#3a2a14] text-[#f2c894]';
   return 'bg-[#16241a] text-[#a9d6ab]';
 }
@@ -47,10 +47,10 @@ function Ticket({ ticket, column, now, station, onMoved }: {
   };
 
   return (
-    <article className={`flex flex-col rounded-md border bg-raised ${late ? 'border-[#b5402a]' : 'border-gold-line'}`}>
+    <article className={`flex flex-col rounded-md border bg-raised ${late ? 'border-ember' : 'border-gold-line'}`}>
       <div className="flex items-center justify-between px-4 pb-2.5 pt-3.5">
         <div className="flex flex-col gap-1">
-          <span className="font-display text-[32px] font-semibold leading-none">{ticket.tableLabel}</span>
+          <span className="font-display text-[32px] font-light leading-none">{ticket.tableLabel}</span>
           <span className="text-xs text-muted">#{ticket.number} · {ticket.serverName ?? '—'}</span>
         </div>
         <span className={`rounded px-2.5 py-2 text-lg font-bold tabular-nums ${timerStyle(minutes, ticket.status)}`}>
@@ -60,8 +60,8 @@ function Ticket({ ticket, column, now, station, onMoved }: {
       <ul className="m-0 flex list-none flex-col gap-2.5 px-4 pb-3.5 pt-1">
         {items.map((i) => (
           <li key={i.id} className="flex flex-col gap-0.5">
-            <span className="text-lg font-semibold leading-tight"><span className="text-[#e8b77d]">{i.quantity}×</span> {i.name}</span>
-            {(i.options.length > 0 || i.note) && <span className="pl-7 text-sm font-medium italic text-[#f2c894]">{[...i.options, i.note].filter(Boolean).join(' · ')}</span>}
+            <span className="text-lg font-semibold leading-tight"><span className="text-gold">{i.quantity}×</span> {i.name}</span>
+            {(i.options.length > 0 || i.note) && <span className="pl-7 text-sm font-medium text-ember">{[...i.options, i.note].filter(Boolean).join(' · ')}</span>}
           </li>
         ))}
       </ul>
@@ -89,13 +89,13 @@ export function KitchenScreen() {
 
   return (
     <main className="flex min-h-screen flex-1 flex-col gap-4 bg-[#0e0805] px-6 py-6">
-      <ScreenHeader title={<>Kitchen <Motif name="steam" className="h-8 w-8 text-gold-soft opacity-70" /></>}>
+      <ScreenHeader title={<>Kitchen</>}>
         <div className="flex flex-wrap items-center gap-4">
           <span className="text-sm text-muted">{active.length} open{late > 0 && <> · <span className="font-semibold text-danger">{late} late</span></>}</span>
           <div role="tablist" aria-label="Station" className="flex flex-wrap gap-2">
             {(['all', ...STATIONS] as const).map((s) => (
               <button key={s} type="button" role="tab" aria-selected={station === s} onClick={() => setStation(s)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${station === s ? 'border-[#efe4d2] bg-[#efe4d2] text-[#1a0f08]' : 'border-gold-line bg-surface-2 text-muted'}`}>
+                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${station === s ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>
                 {s === 'all' ? 'All stations' : STATION_LABELS[s]}
               </button>
             ))}
@@ -109,7 +109,7 @@ export function KitchenScreen() {
             .sort((a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime());
           return (
             <section key={column.status} aria-label={column.title} className="flex min-h-0 flex-col gap-3">
-              <div className="flex items-center justify-between border-b border-[rgb(216_179_124/0.22)] pb-2.5">
+              <div className="flex items-center justify-between border-b border-line pb-2.5">
                 <h2 className="eyebrow m-0 text-xs">{column.title}</h2>
                 <span className="text-[13px] font-semibold text-muted">{list.length}</span>
               </div>
