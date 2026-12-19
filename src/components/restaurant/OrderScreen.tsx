@@ -2,6 +2,7 @@ import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import type { MenuItem, Order, OrderLine, Station } from '../../types';
 import { ErrorNote } from '../ui';
+import { CountUp, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
@@ -14,10 +15,10 @@ function DishSheet({ item, onAdd, onClose }: { item: MenuItem; onAdd: (optionIds
   const [note, setNote] = React.useState('');
   const unit = item.price + item.options.filter((o) => chosen.includes(o.id)).reduce((n, o) => n + o.priceDelta, 0);
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="dish-title" className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
+    <div role="dialog" aria-modal="true" aria-labelledby="dish-title" className="dn-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <form className="panel flex w-full max-w-md flex-col gap-4 p-6" onSubmit={(e) => { e.preventDefault(); onAdd(chosen, quantity, note.trim()); }}>
-        <h2 id="dish-title" className="m-0 font-display text-3xl">{item.name}</h2>
+      <form className="panel dn-dialog flex w-full max-w-md flex-col gap-4 p-6" onSubmit={(e) => { e.preventDefault(); onAdd(chosen, quantity, note.trim()); }}>
+        <h2 id="dish-title" className="m-0 font-display text-3xl font-light">{item.name}</h2>
         {item.options.length > 0 && (
           <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
             <legend className="eyebrow mb-2">Options</legend>
@@ -38,7 +39,7 @@ function DishSheet({ item, onAdd, onClose }: { item: MenuItem; onAdd: (optionIds
             <span className="min-w-6 text-center text-xl font-semibold">{quantity}</span>
             <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One more" onClick={() => setQuantity(Math.min(99, quantity + 1))}>+</button>
           </span>
-          <span className="text-lg font-semibold text-gold">{taka(unit * quantity)}</span>
+          <span className="font-mono text-lg font-medium text-gold"><CountUp value={unit * quantity} format={(n) => taka(Math.round(n * 100) / 100)} /></span>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <button type="button" className="btn" onClick={onClose}>Cancel</button>
@@ -58,7 +59,7 @@ function LineRow({ line, order, onChange }: { line: OrderLine; order: Order; onC
   };
   const isDraft = line.status === 'draft';
   return (
-    <li className={`flex flex-col gap-2 border-b border-gold-hair py-3.5 ${line.status === 'void' ? 'opacity-50' : ''}`}>
+    <li className={`dn-rise flex flex-col gap-2 border-b border-gold-hair py-3.5 transition-opacity duration-500 ${line.status === 'void' ? 'opacity-50' : ''}`}>
       <div className="flex justify-between gap-3 text-[15px] font-medium">
         <span className={line.status === 'void' ? 'line-through' : ''}><span className="text-gold">{line.quantity}×</span> {line.name}</span>
         <span>{taka(line.unitPrice * line.quantity)}</span>
@@ -107,6 +108,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
   const drafts = order?.lines.filter((l) => l.status === 'draft') ?? [];
   const sent = order?.lines.filter((l) => l.status !== 'draft') ?? [];
   const draftTotal = drafts.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
+  const categoryTabs = useTabPill(category);
 
   const run = async (fn: () => Promise<Order | unknown>, after?: () => void) => {
     setBusy(true);
@@ -129,10 +131,10 @@ export function OrderScreen({ orderId }: { orderId: string }) {
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-4 px-6 py-6 sm:px-8">
         <ScreenHeader
-          back={<button type="button" onClick={() => go({ name: 'floor' })} className="w-fit cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold uppercase tracking-[0.12em] text-gold">← Floor</button>}
+          back={<button type="button" onClick={() => go({ name: 'floor' })} className="group w-fit cursor-pointer border-0 bg-transparent p-0 text-[13px] font-medium text-gold"><span className="inline-block transition-transform duration-500 ease-out-expo group-hover:-translate-x-1">←</span> Floor</button>}
           title={<>Table {order?.tableLabel ?? '…'} <span className="font-sans text-base font-normal not-italic text-muted">· {order?.guests ?? '–'} guests{order?.serverName ? ` · ${order.serverName}` : ''}</span></>}>
           {editable && (
-            <label className="flex h-12 w-60 items-center gap-2.5 rounded border border-gold-line bg-surface-2 px-3.5 text-muted">
+            <label className="flex h-12 w-60 items-center gap-2.5 rounded-full border border-line bg-ink-deep/60 px-4 text-muted transition-[border-color,box-shadow] duration-300 focus-within:border-gold focus-within:shadow-[0_0_0_4px_rgb(226_189_134/0.12)]">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
               <span className="sr-only">Search menu</span>
               <input type="search" placeholder="Search menu" value={search} onChange={(e) => setSearch(e.target.value)} className="min-w-0 flex-1 border-0 bg-transparent text-sm text-cream outline-none" />
@@ -143,25 +145,26 @@ export function OrderScreen({ orderId }: { orderId: string }) {
 
         {editable ? (
           <>
-            <div role="tablist" aria-label="Menu category" className="flex gap-2 overflow-x-auto pb-0.5">
+            <div ref={categoryTabs.ref} role="tablist" aria-label="Menu category" className="dn-tabs flex gap-2 overflow-x-auto pb-0.5">
+              {categoryTabs.pill}
               {[{ id: 'all', name: 'All' }, ...(menu ?? [])].map((c) => (
                 <button key={c.id} type="button" role="tab" aria-selected={category === c.id} onClick={() => setCategory(c.id)}
-                  className={`min-h-11 flex-none cursor-pointer whitespace-nowrap rounded-full border px-5 text-[13px] font-medium ${category === c.id ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{c.name}</button>
+                  className={`min-h-11 flex-none cursor-pointer whitespace-nowrap rounded-full border px-5 text-[13px] font-medium transition-colors duration-500 ${category === c.id ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{c.name}</button>
               ))}
             </div>
             {menu && items.length === 0 && <p className="text-muted">{menu.length ? 'No dishes match.' : 'The menu is empty. Owners and managers add dishes in Setup.'}</p>}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3 pb-6">
+            <div key={category} className="dn-stagger grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3 pb-6">
               {items.map((item) => (
                 <button key={item.id} type="button" disabled={!item.available || busy}
                   onClick={() => (item.options.length ? setPicking(item) : void add(item))}
                   aria-label={item.available ? `Add ${item.name}, ${taka(item.price)}` : `${item.name}, sold out`}
-                  className="panel relative isolate flex min-h-[118px] cursor-pointer flex-col justify-between gap-2.5 overflow-hidden p-4 text-left text-cream hover:border-line disabled:cursor-not-allowed disabled:bg-ink-deep disabled:text-faint">
+                  className="panel dn-lift dn-spot relative isolate flex min-h-[118px] cursor-pointer flex-col justify-between gap-2.5 overflow-hidden p-4 text-left text-cream hover:border-line disabled:cursor-not-allowed disabled:bg-ink-deep disabled:text-faint">
                   <span className="flex flex-col gap-1.5">
                     <span className="font-display text-[23px] font-light leading-tight">{item.name}</span>
                     {item.description && <span className="text-xs leading-snug text-muted">{item.description}</span>}
                   </span>
                   <span className="flex items-center justify-between gap-2">
-                    <span className={`text-[15px] font-semibold ${item.available ? 'text-gold' : ''}`}>{taka(item.price)}</span>
+                    <span className={`font-mono text-[15px] font-medium ${item.available ? 'text-gold' : ''}`}>{taka(item.price)}</span>
                     {!item.available && <span className="rounded-full border border-line px-2 py-1 text-[11px] font-semibold text-muted">Sold out</span>}
                     {item.available && item.portionsLeft !== null && item.portionsLeft <= 5 ? (
                       <span className="rounded-full bg-ember px-2 py-1 text-[11px] font-semibold text-on-light">{item.portionsLeft === 0 ? 'Check stock' : `${item.portionsLeft} left`}</span>
@@ -196,7 +199,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
         </div>
         {order && (
           <div className="flex flex-col gap-3 border-t border-gold-line px-6 pb-6 pt-4">
-            {drafts.length > 0 && <div className="flex justify-between text-sm text-muted"><span>Not sent ({drafts.reduce((n, l) => n + l.quantity, 0)})</span><span className="text-xl font-semibold text-cream">{taka(draftTotal)}</span></div>}
+            {drafts.length > 0 && <div className="flex justify-between text-sm text-muted"><span>Not sent ({drafts.reduce((n, l) => n + l.quantity, 0)})</span><span className="font-mono text-xl font-medium text-cream"><CountUp value={draftTotal} format={(n) => taka(Math.round(n * 100) / 100)} /></span></div>}
             {editable && (
               <button type="button" className="btn btn-gold min-h-[60px] text-sm" disabled={busy || drafts.length === 0} onClick={() => void run(() => calls.send(orderId))}>
                 Send to kitchen

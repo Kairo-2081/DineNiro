@@ -2,6 +2,7 @@ import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import type { PaymentMethod, ReportSummary, SalesReport } from '../../types';
 import { ErrorNote } from '../ui';
+import { CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { useWorkspace } from './workspace';
 
@@ -34,12 +35,14 @@ function change(now: number, before: number) {
   return { text: `${pct > 0 ? '+' : ''}${pct}% vs previous`, tone };
 }
 
-function Kpi({ label, value, now, before }: { label: string; value: string; now: number; before: number }) {
+function Kpi({ label, money = false, now, before }: { label: string; money?: boolean; now: number; before: number }) {
   const delta = change(now, before);
   return (
-    <div className="panel flex flex-col gap-2.5 p-5">
+    <div className="panel dn-lift dn-spot relative isolate flex flex-col gap-2.5 overflow-hidden p-5">
       <span className="text-[13px] text-muted">{label}</span>
-      <span className="text-[28px] font-semibold leading-none">{value}</span>
+      <span className="font-mono text-[28px] font-medium leading-none tracking-tight">
+        <CountUp value={now} format={(n) => (money ? taka(Math.round(n * 100) / 100) : Math.round(n).toLocaleString('en-IN'))} />
+      </span>
       <span className={`text-xs font-medium ${delta.tone}`}>{delta.text}</span>
     </div>
   );
@@ -92,6 +95,7 @@ export function ReportsScreen() {
 
   const s: ReportSummary | undefined = report?.summary;
   const p = report?.previous;
+  const rangeTabs = useTabPill(key);
   const maxBar = Math.max(1, ...(report?.series ?? []).map((x) => x.total));
   const peak = report?.series.reduce((best, x) => (x.total > (best?.total ?? 0) ? x : best), null as SalesReport['series'][number] | null);
   const totalPaid = (report?.payments ?? []).reduce((n, x) => n + x.amount, 0);
@@ -113,23 +117,24 @@ export function ReportsScreen() {
     <main className="flex min-w-0 flex-1 flex-col gap-6 px-6 py-6 sm:px-8">
       <ScreenHeader title={<>Reports</>}>
         <div className="flex flex-wrap items-center gap-2">
-          <div role="tablist" aria-label="Date range" className="flex flex-wrap gap-2">
+          <div ref={rangeTabs.ref} role="tablist" aria-label="Date range" className="dn-tabs flex flex-wrap gap-2">
+            {rangeTabs.pill}
             {RANGES.map((r) => (
               <button key={r.key} type="button" role="tab" aria-selected={key === r.key} onClick={() => setKey(r.key)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${key === r.key ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{r.label}</button>
+                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${key === r.key ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{r.label}</button>
             ))}
           </div>
           <button type="button" className="btn min-h-11" disabled={!report} onClick={exportCsv}>Export CSV</button>
         </div>
       </ScreenHeader>
       <ErrorNote message={error} />
-      {!report || !s || !p ? <p className="text-muted">Loading…</p> : (
-        <>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
-            <Kpi label="Net sales" value={taka(s.netSales)} now={s.netSales} before={p.netSales} />
-            <Kpi label="Covers" value={String(s.covers)} now={s.covers} before={p.covers} />
-            <Kpi label="Average check" value={taka(s.averageCheck)} now={s.averageCheck} before={p.averageCheck} />
-            <Kpi label="Bills" value={String(s.bills)} now={s.bills} before={p.bills} />
+      {!report || !s || !p ? <Skeleton rows={4} /> : (
+        <React.Fragment key={key}>
+          <div className="dn-stagger grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
+            <Kpi label="Net sales" money now={s.netSales} before={p.netSales} />
+            <Kpi label="Covers" now={s.covers} before={p.covers} />
+            <Kpi label="Average check" money now={s.averageCheck} before={p.averageCheck} />
+            <Kpi label="Bills" now={s.bills} before={p.bills} />
           </div>
 
           {s.bills === 0 ? (
@@ -145,10 +150,10 @@ export function ReportsScreen() {
                   <div className="overflow-x-auto">
                     <div role="img" aria-label={`Bar chart of sales by ${report.bucket}`} className="flex h-[220px] min-w-full items-end gap-2 border-b border-line pt-2"
                       style={{ width: Math.max(report.series.length * 44, 100) }}>
-                      {report.series.map((x) => (
+                      {report.series.map((x, i) => (
                         <div key={x.bucket} className="flex h-full min-w-8 flex-1 flex-col items-center justify-end gap-1.5" title={`${bucketLabel(x.bucket, report.bucket)}: ${taka(x.total)}, ${x.bills} bills`}>
                           <span className="text-[10px] font-semibold text-muted">{x.total >= 1000 ? `${Math.round(x.total / 100) / 10}k` : Math.round(x.total)}</span>
-                          <div className="w-full max-w-9 rounded-t-[3px]" style={{ height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? '#f6eade' : '#e2bd86' }} />
+                          <div className="dn-grow-y w-full max-w-9 rounded-t-[5px]" style={{ '--n': i, height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? '#f6eade' : '#e2bd86' } as React.CSSProperties} />
                         </div>
                       ))}
                     </div>
@@ -160,7 +165,7 @@ export function ReportsScreen() {
 
                 <section aria-labelledby="payment-mix" className="panel flex flex-[1_1_300px] flex-col gap-4 p-6">
                   <h2 id="payment-mix" className="m-0 font-display text-[28px] font-light">Payment mix</h2>
-                  <div className="flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+                  <div className="dn-grow-x flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
                     {report.payments.map((x) => <div key={x.method} style={{ width: `${(x.amount / totalPaid) * 100}%`, background: METHOD_COLOUR[x.method] }} />)}
                   </div>
                   <div className="flex flex-col gap-3 text-sm">
@@ -179,10 +184,10 @@ export function ReportsScreen() {
               <div className="flex flex-wrap items-start gap-5">
                 <section aria-labelledby="top-dishes" className="panel flex flex-[1_1_340px] flex-col gap-3.5 p-6">
                   <h2 id="top-dishes" className="m-0 font-display text-[28px] font-light">Top dishes</h2>
-                  {report.dishes.map((d) => (
+                  {report.dishes.map((d, i) => (
                     <div key={d.menuItemId} className="flex flex-col gap-1.5">
                       <div className="flex justify-between gap-3 text-sm"><span>{d.name}</span><span className="text-muted">{d.quantity} sold · <span className="text-cream">{taka(d.sales)}</span></span></div>
-                      <div className="h-1.5 rounded bg-raised"><div className="h-full rounded bg-gold" style={{ width: `${(d.sales / topSales) * 100}%` }} /></div>
+                      <div className="h-1.5 rounded-full bg-raised"><div className="dn-grow-x h-full rounded-full bg-gold" style={{ '--n': i, width: `${(d.sales / topSales) * 100}%` } as React.CSSProperties} /></div>
                     </div>
                   ))}
                 </section>
@@ -191,13 +196,13 @@ export function ReportsScreen() {
                   <h2 id="staff-table" className="m-0 font-display text-[28px] font-light">Staff</h2>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[440px] border-collapse text-sm">
-                      <thead><tr className="text-left text-[11px] uppercase tracking-[0.12em] text-gold-soft">
-                        {['Server', 'Tables', 'Covers', 'Sales', 'Avg check', 'Avg turn'].map((h) => <th key={h} className="border-b border-gold-line px-3 py-2.5 font-semibold">{h}</th>)}
+                      <thead><tr className="text-left text-xs text-muted">
+                        {['Server', 'Tables', 'Covers', 'Sales', 'Avg check', 'Avg turn'].map((h) => <th key={h} className="border-b border-gold-line px-3 py-2.5 font-medium">{h}</th>)}
                       </tr></thead>
-                      <tbody>
+                      <tbody className="dn-stagger">
                         {report.staff.map((m) => (
                           <tr key={m.userId ?? m.name} className="border-b border-gold-hair">
-                            <td className="px-3 py-2.5 font-semibold">{m.name}</td><td className="px-3 py-2.5">{m.tables}</td><td className="px-3 py-2.5">{m.covers}</td>
+                            <td className="px-3 py-2.5 font-medium">{m.name}</td><td className="px-3 py-2.5">{m.tables}</td><td className="px-3 py-2.5">{m.covers}</td>
                             <td className="px-3 py-2.5">{taka(m.total)}</td><td className="px-3 py-2.5">{taka(Math.round((m.total / m.tables) * 100) / 100)}</td>
                             <td className="px-3 py-2.5">{m.averageTurnMinutes === null ? '—' : `${m.averageTurnMinutes} min`}</td>
                           </tr>
@@ -207,8 +212,7 @@ export function ReportsScreen() {
                   </div>
                 </section>
 
-                <aside aria-labelledby="money-title" className="relative isolate flex flex-[1_1_300px] flex-col gap-1 overflow-hidden rounded-sm bg-raised px-6 py-7">
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-line" />
+                <aside aria-labelledby="money-title" className="panel relative isolate flex flex-[1_1_300px] flex-col gap-1 overflow-hidden px-6 py-7">
                   <span className="eyebrow">For the accounts</span>
                   <h2 id="money-title" className="m-0 pb-2 font-display text-[28px] font-light">Where the money went</h2>
                   <MoneyRow label="Food sales" value={taka(s.foodSales)} />
@@ -224,7 +228,7 @@ export function ReportsScreen() {
               </div>
             </>
           )}
-        </>
+        </React.Fragment>
       )}
     </main>
   );

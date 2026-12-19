@@ -2,6 +2,7 @@ import React from 'react';
 import { clockTime, minutesSince, taka, useNow, usePolling } from '../../lib/format';
 import type { FloorTable, TableState } from '../../types';
 import { ErrorNote } from '../ui';
+import { CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
@@ -102,31 +103,33 @@ export function FloorScreen() {
   const tables = (floor ?? []).filter((t) => t.section === activeSection);
   const selected = floor?.find((t) => t.tableId === selectedId) ?? null;
   const busy = (floor ?? []).filter((t) => t.state !== 'free' && t.state !== 'reserved');
+  const sectionTabs = useTabPill(activeSection);
 
   return (
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 px-6 py-6 sm:px-8">
         <ScreenHeader title={<>Floor</>}>
           <div className="flex gap-6 text-right text-[13px] text-muted">
-            <div><div className="font-mono text-2xl font-medium tracking-tight text-cream">{busy.length}/{floor?.length ?? 0}</div>tables seated</div>
-            <div><div className="font-mono text-2xl font-medium tracking-tight text-cream">{busy.reduce((n, t) => n + (t.guests ?? 0), 0)}</div>covers now</div>
+            <div><div className="font-mono text-2xl font-medium tracking-tight text-cream"><CountUp value={busy.length} />/{floor?.length ?? 0}</div>tables seated</div>
+            <div><div className="font-mono text-2xl font-medium tracking-tight text-cream"><CountUp value={busy.reduce((n, t) => n + (t.guests ?? 0), 0)} /></div>covers now</div>
           </div>
         </ScreenHeader>
         <ErrorNote message={error} />
 
         {floor && floor.length === 0 ? (
-          <section className="panel flex flex-col items-start gap-3 p-8">
-            <h2 className="m-0 font-display text-3xl">No tables yet</h2>
+          <section className="panel dn-rise flex flex-col items-start gap-3 p-8">
+            <h2 className="m-0 font-display text-3xl font-light">No tables yet</h2>
             <p className="m-0 text-muted">Add your tables and menu in Setup, and they will appear here.</p>
             {can.supervise(role) && <button type="button" className="btn btn-gold" onClick={() => go({ name: 'setup' })}>Go to setup</button>}
           </section>
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div role="tablist" aria-label="Floor section" className="flex flex-wrap gap-2">
+              <div ref={sectionTabs.ref} role="tablist" aria-label="Floor section" className="dn-tabs flex flex-wrap gap-2">
+                {sectionTabs.pill}
                 {sections.map((s) => (
                   <button key={s} type="button" role="tab" aria-selected={s === activeSection} onClick={() => setSection(s)}
-                    className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium ${s === activeSection ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{s}</button>
+                    className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium transition-colors duration-500 ${s === activeSection ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{s}</button>
                 ))}
               </div>
               <div className="flex flex-wrap gap-3.5 text-xs text-muted">
@@ -139,8 +142,8 @@ export function FloorScreen() {
             </div>
             <div className="relative isolate flex-1 overflow-hidden rounded-2xl border border-gold-line p-6"
               style={{ background: 'radial-gradient(circle at 1px 1px, rgb(246 234 222 / 0.06) 1px, transparent 0) 0 0 / 22px 22px, radial-gradient(ellipse 70% 60% at 50% 30%, rgb(168 52 62 / 0.16), transparent 70%), rgb(15 7 9 / 0.5)' }}>
-              {!floor ? <p className="text-muted">Loading…</p> : (
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-6">
+              {!floor ? <Skeleton rows={3} /> : (
+                <div key={activeSection} className="dn-stagger grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-6">
                   {tables.map((t) => <TableTile key={t.tableId} table={t} now={now} selected={t.tableId === selectedId} onSelect={() => setSelectedId(t.tableId)} />)}
                 </div>
               )}
@@ -166,7 +169,7 @@ export function FloorScreen() {
               <SeatPanel key={selected.tableId} table={selected} onSeated={(orderId) => { setSelectedId(null); afterSeating(orderId); }} />
             ) : (
               <>
-                <dl className="m-0 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-gold-line bg-gold-line">
+                <dl className="dn-rise m-0 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-gold-line bg-gold-line">
                   {[['Guests', String(selected.guests)], ['Seated', clockTime(selected.openedAt!)], ['Server', selected.serverName ?? '—']].map(([k, v]) => (
                     <div key={k} className="bg-surface-2 p-3"><dt className="text-[11px] text-muted">{k}</dt><dd className="m-0 mt-1.5 truncate text-[17px] font-medium">{v}</dd></div>
                   ))}

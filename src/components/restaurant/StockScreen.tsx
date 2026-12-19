@@ -2,6 +2,7 @@ import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import { STOCK_UNITS, type Ingredient, type MenuItem, type StockMovement, type StockUnit } from '../../types';
 import { ErrorNote } from '../ui';
+import { CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
@@ -19,6 +20,7 @@ function status(i: Ingredient) {
 function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onChanged: () => void }) {
   const { calls, role } = useWorkspace();
   const [kind, setKind] = React.useState<'delivery' | 'count' | 'waste'>('delivery');
+  const kindTabs = useTabPill(kind);
   const [quantity, setQuantity] = React.useState('');
   const [cost, setCost] = React.useState('');
   const [note, setNote] = React.useState('');
@@ -44,23 +46,24 @@ function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onCha
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="dn-rise flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <span className="eyebrow">{ingredient.category}</span>
         <h2 className="m-0 font-display text-[34px] font-light leading-tight">{ingredient.name}</h2>
         <span className="text-sm text-muted">{amount(ingredient.onHand, ingredient.unit)} on hand · par {amount(ingredient.parLevel, ingredient.unit)} · {taka(ingredient.unitCost)}/{ingredient.unit}</span>
       </div>
-      <div role="tablist" aria-label="Record" className="grid grid-cols-3 gap-2">
+      <div ref={kindTabs.ref} role="tablist" aria-label="Record" className="dn-tabs grid grid-cols-3 gap-2">
+        {kindTabs.pill}
         {(['delivery', 'count', 'waste'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
-            className={`min-h-11 cursor-pointer rounded-md text-[13px] font-semibold ${kind === k ? 'border-2 border-gold bg-raised text-gold' : 'border border-gold-line bg-surface-2 text-cream'}`}>
+            className={`min-h-11 cursor-pointer rounded-full border text-[13px] font-medium transition-colors duration-500 ${kind === k ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-cream'}`}>
             {k === 'delivery' ? 'Delivery' : k === 'count' ? 'Count' : 'Waste'}
           </button>
         ))}
       </div>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <ErrorNote message={error} />
-        {done && <p role="status" className="m-0 rounded bg-ok-bg px-3 py-2 text-sm text-ok">{done}</p>}
+        {done && <p role="status" className="dn-rise m-0 rounded-xl bg-ok-bg px-3 py-2 text-sm text-ok">{done}</p>}
         <label className="field">{kind === 'count' ? `Counted on the shelf (${ingredient.unit})` : `Quantity (${ingredient.unit})`}
           <input className="input" inputMode="decimal" required value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         </label>
@@ -75,15 +78,17 @@ function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onCha
       <div className="flex flex-col">
         <span className="eyebrow pb-1.5">History</span>
         {history?.length === 0 && <p className="m-0 text-sm text-muted">Nothing recorded yet.</p>}
+        <div className="dn-stagger flex flex-col">
         {history?.map((m) => (
           <div key={m.id} className="flex items-start justify-between gap-3 border-b border-gold-hair py-2 text-sm">
             <span className="flex flex-col gap-0.5">
               <span>{REASON_LABEL[m.reason]}{m.dish ? `: ${m.dish}` : ''}{m.tableLabel ? ` (${m.tableLabel})` : ''}</span>
               <span className="text-xs text-faint">{new Date(m.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}{m.recordedByName ? ` · ${m.recordedByName}` : ''}{m.note ? ` · ${m.note}` : ''}</span>
             </span>
-            <span className={`font-semibold tabular-nums ${m.change < 0 ? 'text-danger' : 'text-ok'}`}>{m.change > 0 ? '+' : ''}{amount(m.change, ingredient.unit)}</span>
+            <span className={`font-mono font-medium tabular-nums ${m.change < 0 ? 'text-danger' : 'text-ok'}`}>{m.change > 0 ? '+' : ''}{amount(m.change, ingredient.unit)}</span>
           </div>
         ))}
+        </div>
       </div>
     </div>
   );
@@ -110,7 +115,7 @@ function IngredientForm({ ingredient, onDone }: { ingredient?: Ingredient; onDon
     }
   };
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-md border border-gold-line bg-surface-2 p-4 sm:grid-cols-3">
+    <form onSubmit={submit} className="dn-rise grid gap-3 rounded-2xl border border-gold-line bg-surface-2 p-4 sm:grid-cols-3">
       <div className="sm:col-span-3"><ErrorNote message={error} /></div>
       <label className="field sm:col-span-2">Ingredient<input className="input" required maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
       <label className="field">Unit
@@ -142,7 +147,7 @@ function RecipeEditor({ dish, ingredients, onSaved }: { dish: MenuItem; ingredie
     return () => { current = false; };
   }, [calls, dish.id]);
 
-  if (!lines) return <p className="text-muted">Loading…</p>;
+  if (!lines) return <Skeleton rows={3} />;
   const byId = new Map(ingredients.map((i) => [i.id, i]));
   const cost = lines.reduce((n, l) => n + (Number(l.quantity) || 0) * (byId.get(l.ingredientId)?.unitCost ?? 0), 0);
   const pct = dish.price > 0 ? Math.round((cost / dish.price) * 100) : 0;
@@ -158,8 +163,7 @@ function RecipeEditor({ dish, ingredients, onSaved }: { dish: MenuItem; ingredie
   };
 
   return (
-    <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-sm bg-raised px-6 py-7">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-line" />
+    <div className="panel dn-rise relative isolate flex flex-col gap-3 overflow-hidden px-6 py-7">
       <span className="eyebrow">Recipe · used per plate</span>
       <h2 className="m-0 font-display text-[32px] font-light leading-tight">{dish.name}</h2>
       <p className="m-0 text-[13px] text-muted">When a waiter sends this dish to the kitchen, these amounts come off stock.</p>
@@ -217,15 +221,18 @@ export function StockScreen() {
   const dishes = (menu ?? []).flatMap((c) => c.items);
   const dish = dishes.find((d) => d.id === dishId) ?? null;
   const reload = () => { void refresh(); void refreshMenu(); };
+  const viewTabs = useTabPill(tab);
+  const filterTabs = useTabPill(filter);
 
   return (
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <main className="flex min-w-0 flex-[999_1_620px] flex-col gap-5 px-6 py-6 sm:px-8">
         <ScreenHeader title={<>Stock</>}>
-          <div role="tablist" aria-label="Stock view" className="flex gap-2">
+          <div ref={viewTabs.ref} role="tablist" aria-label="Stock view" className="dn-tabs flex gap-2">
+            {viewTabs.pill}
             {(['ingredients', 'recipes'] as const).map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium capitalize ${tab === t ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{t}</button>
+                className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium capitalize transition-colors duration-500 ${tab === t ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{t}</button>
             ))}
           </div>
         </ScreenHeader>
@@ -234,48 +241,49 @@ export function StockScreen() {
         {tab === 'ingredients' ? (
           <>
             {low.length > 0 && (
-              <div role="status" className="flex flex-wrap items-center gap-3 rounded-md border border-ember/40 bg-danger-bg px-4 py-3">
+              <div role="status" className="dn-rise flex flex-wrap items-center gap-3 rounded-2xl border border-ember/40 bg-danger-bg px-4 py-3">
                 <span className="h-2.5 w-2.5 flex-none rounded-full bg-danger" />
-                <span className="text-sm"><span className="font-bold">{low.length} {low.length === 1 ? 'ingredient is' : 'ingredients are'} below par:</span> {low.map((i) => i.name).join(', ')}.</span>
+                <span className="text-sm"><span className="font-medium">{low.length} {low.length === 1 ? 'ingredient is' : 'ingredients are'} below par:</span> {low.map((i) => i.name).join(', ')}.</span>
               </div>
             )}
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
-              {[['Stock value on hand', taka(Math.round(value))], ['Below par', `${low.length} of ${list.length}`], ['Used today', taka(Math.round(usedToday))]].map(([k, v]) => (
-                <div key={k} className="panel flex flex-col gap-2 p-4"><span className="text-[13px] text-muted">{k}</span><span className="text-2xl font-semibold">{v}</span></div>
+            <div className="dn-stagger grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
+              {([['Stock value on hand', <CountUp value={Math.round(value)} format={(n) => taka(Math.round(n))} />], ['Below par', <><CountUp value={low.length} /> of {list.length}</>], ['Used today', <CountUp value={Math.round(usedToday)} format={(n) => taka(Math.round(n))} />]] as const).map(([k, v]) => (
+                <div key={k} className="panel dn-lift dn-spot relative isolate flex flex-col gap-2 overflow-hidden p-4"><span className="text-[13px] text-muted">{k}</span><span className="font-mono text-2xl font-medium tracking-tight">{v}</span></div>
               ))}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div role="tablist" aria-label="Filter ingredients" className="flex flex-wrap gap-2">
+              <div ref={filterTabs.ref} role="tablist" aria-label="Filter ingredients" className="dn-tabs flex flex-wrap gap-2">
+                {filterTabs.pill}
                 {[['all', `All (${list.length})`], ['low', `Below par (${low.length})`], ...categories.map((c) => [c, c])].map(([k, label]) => (
                   <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
-                    className={`min-h-10 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${filter === k ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{label}</button>
+                    className={`min-h-10 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${filter === k ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{label}</button>
                 ))}
               </div>
               {can.supervise(role) && <button type="button" className="btn" onClick={() => setEditing('new')}>Add ingredient</button>}
             </div>
             {editing && <IngredientForm ingredient={editing === 'new' ? undefined : editing} onDone={() => { setEditing(null); reload(); }} />}
             {ingredients && list.length === 0 && <p className="m-0 text-muted">No ingredients yet. Add what the kitchen buys, then give each dish a recipe.</p>}
-            <div className="overflow-x-auto rounded-md border border-gold-line bg-surface">
+            <div className="overflow-x-auto rounded-2xl border border-gold-line bg-surface">
               <table className="w-full min-w-[680px] border-collapse text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-[0.12em] text-gold-soft">
-                    {['Ingredient', 'On hand vs par', 'Cost', 'Used / day', 'Status'].map((h) => <th key={h} className="border-b border-gold-line px-4 py-3 font-semibold">{h}</th>)}
+                  <tr className="text-left text-xs text-muted">
+                    {['Ingredient', 'On hand vs par', 'Cost', 'Used / day', 'Status'].map((h) => <th key={h} className="border-b border-gold-line px-4 py-3 font-medium">{h}</th>)}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody key={filter} className="dn-stagger">
                   {shown.map((i) => {
                     const s = status(i);
                     const ratio = i.parLevel > 0 ? Math.max(0, Math.min(1, i.onHand / i.parLevel)) : 1;
                     return (
-                      <tr key={i.id} onClick={() => setSelectedId(i.id)} className={`cursor-pointer border-b border-gold-hair ${i.id === selectedId ? 'bg-raised' : 'hover:bg-surface-2'}`}>
+                      <tr key={i.id} onClick={() => setSelectedId(i.id)} className={`cursor-pointer border-b border-gold-hair transition-colors duration-300 ${i.id === selectedId ? 'bg-raised' : 'hover:bg-surface-2'}`}>
                         <td className="px-4 py-3"><button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-cream" onClick={() => setSelectedId(i.id)}>
-                          <span className="block font-semibold">{i.name}</span><span className="text-xs text-faint">{i.category}{i.supplier ? ` · ${i.supplier}` : ''}</span></button></td>
+                          <span className="block font-medium">{i.name}</span><span className="text-xs text-faint">{i.category}{i.supplier ? ` · ${i.supplier}` : ''}</span></button></td>
                         <td className="px-4 py-3"><div className="flex items-center gap-2.5">
-                          <div className="h-2 w-24 overflow-hidden rounded bg-raised"><div className="h-full" style={{ width: `${Math.round(ratio * 100)}%`, background: s.bar }} /></div>
-                          <span className="font-semibold">{amount(i.onHand, i.unit)}</span><span className="text-faint">/ {amount(i.parLevel, i.unit)}</span></div></td>
+                          <div className="h-2 w-24 overflow-hidden rounded-full bg-raised"><div className="dn-grow-x h-full rounded-full transition-[width] duration-700 ease-out-expo" style={{ width: `${Math.round(ratio * 100)}%`, background: s.bar }} /></div>
+                          <span className="font-mono">{amount(i.onHand, i.unit)}</span><span className="text-faint">/ {amount(i.parLevel, i.unit)}</span></div></td>
                         <td className="px-4 py-3">{taka(i.unitCost)}/{i.unit}</td>
                         <td className="px-4 py-3">{i.usedPerDay > 0 ? amount(i.usedPerDay, i.unit) : '—'}</td>
-                        <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${s.style}`}>{s.label}</span></td>
+                        <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-500 ${s.style}`}>{s.label}</span></td>
                       </tr>
                     );
                   })}
@@ -286,11 +294,11 @@ export function StockScreen() {
         ) : (
           <>
             <p className="m-0 text-sm text-muted">Give each dish a recipe so stock comes off as it sells, and see what each plate costs you.</p>
-            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5 p-0">
+            <ul className="dn-stagger m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5 p-0">
               {dishes.map((d) => (
                 <li key={d.id}>
                   <button type="button" onClick={() => setDishId(d.id)} aria-pressed={d.id === dishId}
-                    className={`flex w-full cursor-pointer flex-col gap-1.5 rounded-md border p-3.5 text-left text-cream ${d.id === dishId ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
+                    className={`dn-lift dn-spot relative isolate flex w-full cursor-pointer flex-col gap-1.5 overflow-hidden rounded-2xl border p-3.5 text-left text-cream ${d.id === dishId ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
                     <span className="font-display text-xl font-light">{d.name}</span>
                     <span className="text-xs text-muted">
                       {d.foodCost === null ? 'No recipe yet' : `Food cost ${taka(d.foodCost)} · ${Math.round((d.foodCost / d.price) * 100)}%`}

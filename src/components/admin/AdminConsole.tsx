@@ -3,6 +3,7 @@ import { api } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import type { PlatformStats, RestaurantStatus, RestaurantStatusChange, RestaurantSummary } from '../../types';
 import { ErrorNote, formatDate, HeroBand, Initials, StatusBadge, TopBar } from '../ui';
+import { CountUp, Skeleton, useTabPill } from '../motion';
 
 const TABS: { status: RestaurantStatus; label: string }[] = [
   { status: 'pending', label: 'Pending' },
@@ -40,7 +41,7 @@ function RestaurantCard({ restaurant, onChanged }: { restaurant: RestaurantSumma
   const missing = [!restaurant.tradeLicenceNo && 'Trade licence', !restaurant.vatBin && 'VAT BIN'].filter(Boolean) as string[];
 
   return (
-    <article className="panel flex flex-col gap-4 p-6">
+    <article className="panel dn-lift dn-spot relative isolate flex flex-col gap-4 overflow-hidden p-6">
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
           <div className="flex flex-wrap items-center gap-3">
@@ -51,7 +52,7 @@ function RestaurantCard({ restaurant, onChanged }: { restaurant: RestaurantSumma
             {[restaurant.area, restaurant.city, restaurant.cuisine].filter(Boolean).join(' · ')} · {restaurant.phone}
           </p>
           <p className="m-0 text-sm text-muted">{restaurant.address}</p>
-          <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
+          <div className="flex flex-wrap gap-2 pt-1 text-xs font-medium">
             <span className={`rounded-full px-2.5 py-1.5 ${restaurant.tradeLicenceNo ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn'}`}>
               {restaurant.tradeLicenceNo ? `✓ Trade licence ${restaurant.tradeLicenceNo}` : '! Trade licence missing'}
             </span>
@@ -59,12 +60,12 @@ function RestaurantCard({ restaurant, onChanged }: { restaurant: RestaurantSumma
               {restaurant.vatBin ? `✓ BIN ${restaurant.vatBin}` : '! VAT BIN missing'}
             </span>
           </div>
-          {restaurant.statusReason && <p className="m-0 text-sm italic text-danger">“{restaurant.statusReason}”</p>}
+          {restaurant.statusReason && <p className="m-0 text-sm text-danger">“{restaurant.statusReason}”</p>}
         </div>
         <div className="flex min-w-[170px] flex-col gap-1.5 text-xs text-faint">
           Owner
           <span className="flex items-center gap-2.5 text-sm text-cream"><Initials name={restaurant.ownerName} />
-            <span className="flex flex-col gap-1"><span className="font-semibold">{restaurant.ownerName}</span><span className="text-xs text-muted">{restaurant.ownerEmail}</span></span>
+            <span className="flex flex-col gap-1"><span className="font-medium">{restaurant.ownerName}</span><span className="text-xs text-muted">{restaurant.ownerEmail}</span></span>
           </span>
           <span className="pt-2">Applied {formatDate(restaurant.createdAt)} · {restaurant.staffCount} staff</span>
         </div>
@@ -72,7 +73,7 @@ function RestaurantCard({ restaurant, onChanged }: { restaurant: RestaurantSumma
 
       <ErrorNote message={error} />
       {reasonFor ? (
-        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void apply(reasonFor, reason.trim()); }}>
+        <form className="dn-rise flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void apply(reasonFor, reason.trim()); }}>
           <label className="field min-w-[260px] flex-1">
             Reason ({reasonFor === 'rejected' ? 'shown to the owner' : 'shown to the owner and staff'})
             <input className="input" value={reason} onChange={(e) => setReason(e.target.value)} required autoFocus maxLength={1000} />
@@ -101,6 +102,7 @@ function RestaurantCard({ restaurant, onChanged }: { restaurant: RestaurantSumma
 export function AdminConsole() {
   const { session, logout } = useAuth();
   const [tab, setTab] = React.useState<RestaurantStatus>('pending');
+  const statusTabs = useTabPill(tab, 'line');
   const [stats, setStats] = React.useState<PlatformStats | null>(null);
   const [restaurants, setRestaurants] = React.useState<RestaurantSummary[] | null>(null);
   const [audit, setAudit] = React.useState<RestaurantStatusChange[]>([]);
@@ -125,7 +127,7 @@ export function AdminConsole() {
   return (
     <div className="min-h-screen">
       <TopBar>
-        <span className="rounded-[3px] border border-line px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-soft">Platform admin</span>
+        <span className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-gold">Platform admin</span>
         <span className="flex-1" />
         <span className="text-sm text-muted">{session?.account.name}</span>
         <button type="button" className="btn" onClick={() => void logout()}>Sign out</button>
@@ -134,46 +136,48 @@ export function AdminConsole() {
       <main className="mx-auto flex max-w-[1320px] flex-col gap-6 px-6 py-8 sm:px-8">
         <HeroBand eyebrow="Restaurants" title="Approvals">
           <div className="flex gap-8 text-right text-sm text-muted">
-            <div><div className="text-2xl font-semibold text-cream">{stats?.approved ?? '–'}</div>live restaurants</div>
-            <div><div className="text-2xl font-semibold text-cream">{stats?.activeStaff ?? '–'}</div>active staff</div>
+            <div><div className="font-mono text-2xl font-medium text-cream">{stats ? <CountUp value={stats.approved} /> : '–'}</div>live restaurants</div>
+            <div><div className="font-mono text-2xl font-medium text-cream">{stats ? <CountUp value={stats.activeStaff} /> : '–'}</div>active staff</div>
           </div>
         </HeroBand>
 
         <ErrorNote message={error} />
-        <div role="tablist" aria-label="Restaurant status" className="flex flex-wrap gap-7 border-b border-gold-hair">
+        <div ref={statusTabs.ref} role="tablist" aria-label="Restaurant status" className="dn-tabs flex flex-wrap gap-7 border-b border-gold-hair">
+          {statusTabs.pill}
           {TABS.map((t) => (
             <button key={t.status} type="button" role="tab" aria-selected={tab === t.status} onClick={() => setTab(t.status)}
-              className={`-mb-px flex min-h-11 cursor-pointer items-center gap-2 border-0 border-b-2 bg-transparent px-1 text-sm font-medium ${tab === t.status ? 'border-gold text-cream' : 'border-transparent text-muted hover:text-cream'}`}>
+              className={`-mb-px flex min-h-11 cursor-pointer items-center gap-2 border-0 border-b-2 border-transparent bg-transparent px-1 text-sm font-medium transition-colors duration-300 ${tab === t.status ? 'text-cream' : 'text-muted hover:text-cream'}`}>
               {t.label}
-              <span className="rounded-full bg-raised px-2 py-0.5 text-xs font-semibold text-gold">{count(t.status)}</span>
+              <span className="rounded-full bg-raised px-2 py-0.5 font-mono text-xs text-gold">{count(t.status)}</span>
             </button>
           ))}
         </div>
 
         <div className="flex flex-wrap items-start gap-6">
-          <section aria-label="Restaurants" className="flex min-w-0 flex-[999_1_620px] flex-col gap-3.5">
-            {restaurants === null && <p className="text-muted">Loading…</p>}
+          <section key={tab} aria-label="Restaurants" className="dn-stagger flex min-w-0 flex-[999_1_620px] flex-col gap-3.5">
+            {restaurants === null && <Skeleton rows={3} />}
             {restaurants?.length === 0 && (
-              <p className="m-0 rounded-md border border-dashed border-line p-10 text-center text-muted">No restaurants in this list.</p>
+              <p className="m-0 rounded-2xl border border-dashed border-line p-10 text-center text-muted">No restaurants in this list.</p>
             )}
             {restaurants?.map((r) => <RestaurantCard key={r.id} restaurant={r} onChanged={() => void load()} />)}
           </section>
 
-          <aside aria-label="Audit trail" className="relative isolate flex flex-[1_1_320px] flex-col gap-3.5 overflow-hidden rounded-sm bg-raised px-6 py-7">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-line" />
+          <aside aria-label="Audit trail" className="panel relative isolate flex flex-[1_1_320px] flex-col gap-3.5 overflow-hidden px-6 py-7">
             <span className="eyebrow">Audit trail</span>
             <h2 className="m-0 font-display text-[30px] font-light leading-tight">Status changes</h2>
             {audit.length === 0 && <p className="m-0 text-sm text-muted">Nothing yet.</p>}
+            <div className="dn-stagger flex flex-col">
             {audit.map((change) => (
               <div key={change.id} className="flex flex-col gap-1 border-b border-gold-hair py-2.5">
                 <span className="text-sm leading-snug">
-                  <span className="font-semibold">{change.restaurantName}</span>{' '}
+                  <span className="font-medium">{change.restaurantName}</span>{' '}
                   {change.oldStatus ? `${change.oldStatus} → ${change.newStatus}` : 'applied'}
                   {change.reason && <span className="text-muted">: {change.reason}</span>}
                 </span>
                 <span className="text-xs text-faint">{change.changedByName ?? 'Removed account'} · {formatDate(change.changedAt)}</span>
               </div>
             ))}
+            </div>
           </aside>
         </div>
       </main>
