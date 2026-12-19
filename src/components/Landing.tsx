@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { ApplyForm } from './ApplyForm';
 import { ErrorNote, Glyph, TopBar } from './ui';
+import { LangSwitch, useLang, useT } from '../lib/i18n';
 import { BrandMark } from './brand';
 import { CountUp, LiveBackground, SplitText, useMagnetic, useReducedMotion } from './motion';
 import { KitchenDemo, LiveFloor, Slots, StoryDevice, Toggle86 } from './landing/demos';
@@ -10,6 +11,7 @@ import './landing/landing.css';
 
 function SignInForm({ onApply }: { onApply: () => void }) {
   const { setSession } = useAuth();
+  const t = useT();
   const [identifier, setIdentifier] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
@@ -22,7 +24,7 @@ function SignInForm({ onApply }: { onApply: () => void }) {
     try {
       setSession(await api.login(identifier.trim(), password));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not sign in.');
+      setError(err instanceof Error ? t(err.message) : t('Could not sign in.'));
       setBusy(false);
     }
   };
@@ -30,22 +32,22 @@ function SignInForm({ onApply }: { onApply: () => void }) {
   return (
     <form onSubmit={submit} className="glass dn-dialog relative isolate flex flex-col gap-5 p-8 sm:p-9" aria-labelledby="signin-title">
       <div className="flex flex-col gap-2">
-        <h2 id="signin-title" className="t-title">Sign in</h2>
+        <h2 id="signin-title" className="t-title">{t('Sign in')}</h2>
       </div>
       <ErrorNote message={error} />
       <label className="field">
-        Email or username
+        {t('Email or username')}
         <input className="input" autoComplete="username" autoFocus value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
       </label>
       <label className="field">
-        Password
+        {t('Password')}
         <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </label>
-      <button type="submit" className="btn btn-gold btn-lg" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <button type="submit" className="btn btn-gold btn-lg" disabled={busy}>{busy ? t('Signing in…') : t('Sign in')}</button>
       <p className="m-0 text-center text-sm text-muted">
-        Running a restaurant?{' '}
+        {t('Running a restaurant?')}{' '}
         <button type="button" onClick={onApply} className="cursor-pointer border-0 bg-transparent p-0 font-medium text-gold underline-offset-4 hover:underline">
-          Apply to join DineNiro
+          {t('Apply to join DineNiro')}
         </button>
       </p>
     </form>
@@ -54,13 +56,14 @@ function SignInForm({ onApply }: { onApply: () => void }) {
 
 /** The sign-in form in a frosted sheet over the page. Escape or a click outside closes it. */
 function SignInSheet({ onClose, onApply }: { onClose: () => void; onApply: () => void }) {
+  const t = useT();
   React.useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label="Sign in" className="lp-sheet dn-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div role="dialog" aria-modal="true" aria-label={t('Sign in')} className="lp-sheet dn-backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div><SignInForm onApply={onApply} /></div>
     </div>
   );
@@ -140,10 +143,11 @@ const STEPS = [
   ['Settle', 'The bill is already built. Split it, take bKash or card, and the table turns free on its own.'],
 ];
 const SAY = 'Your staff should glance, not read: one colour for what needs a hand, quiet everywhere else, and every number where the eye already is.';
-const SAY_BRIGHT = new Set(['glance,', 'one', 'colour']);
+const SAY_BRIGHT = new Set(['glance,', 'one', 'colour', 'চোখ', 'বুলিয়ে', 'একটি', 'রং,']);
 const MARQUEE = ['Floor', 'Kitchen', 'Bills', 'Reservations', 'Stock', 'Reports', 'bKash and Nagad', 'Every role'];
 
 function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () => void }) {
+  const { t, lang } = useLang();
   const reduced = useReducedMotion();
   const [ready, setReady] = React.useState(() => {
     if (reduced) return true;
@@ -198,7 +202,7 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
     };
     frame = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frame);
-  }, [reduced]);
+  }, [reduced, lang]);
 
   // On narrow screens the story isn't pinned, so it steps through on its own.
   React.useEffect(() => {
@@ -231,13 +235,14 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
     <div className="lp">
       {showCurtain && <Curtain onDone={curtainDone} />}
       <div ref={barRef} className="lp-bar" />
-      <nav ref={navRef} className="lp-nav" aria-label="Main">
+      <nav ref={navRef} className="lp-nav" aria-label={t('Main')}>
         <span className="logo"><BrandMark size={26} />Dine<b>Niro</b></span>
-        <a className="l" href="#floor">Floor</a>
-        <a className="l" href="#service">Service</a>
-        <a className="l" href="#kitchen">Kitchen</a>
-        <a className="l" href="#features">Features</a>
-        <button ref={navSignIn} type="button" className="lp-btn gold sm" onClick={onSignIn}><span>Sign in</span></button>
+        <a className="l" href="#floor">{t('Floor')}</a>
+        <a className="l" href="#service">{t('Service')}</a>
+        <a className="l" href="#kitchen">{t('Kitchen')}</a>
+        <a className="l" href="#features">{t('Features')}</a>
+        <LangSwitch className="lang-switch-nav" />
+        <button ref={navSignIn} type="button" className="lp-btn gold sm" onClick={onSignIn}><span>{t('Sign in')}</span></button>
       </nav>
 
       <header className="lp-hero" id="floor">
@@ -245,34 +250,34 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
         <div className="wrap" style={{ minHeight: '60vh' }}>
           {ready && (
             <>
-              <span className="lp-pill dn-rise"><span className="dot" />Restaurant operations for Bangladesh</span>
+              <span className="lp-pill dn-rise"><span className="dot" />{t('Restaurant operations for Bangladesh')}</span>
               <h1>
-                <SplitText text="Every table, one calm" delay={200} />{' '}
-                <em><SplitText text="room." delay={700} /></em>
+                <SplitText key={lang} text={t('Every table, one calm')} delay={200} />{' '}
+                <em><SplitText key={lang} text={t('room.')} delay={700} /></em>
               </h1>
-              <In delay={700}><p className="lead">DineNiro runs the floor, the kitchen and the bill from one screen, so your team watches guests, not tablets.</p></In>
+              <In delay={700}><p className="lead">{t('DineNiro runs the floor, the kitchen and the bill from one screen, so your team watches guests, not tablets.')}</p></In>
               <In delay={850} className="ctas">
-                <button ref={heroSignIn} type="button" className="lp-btn gold" onClick={onSignIn}><span>Sign in <i><Glyph name="arrow-right" /></i></span></button>
-                <button type="button" className="lp-btn ghost" onClick={onApply}>Apply for your restaurant</button>
+                <button ref={heroSignIn} type="button" className="lp-btn gold" onClick={onSignIn}><span>{t('Sign in')} <i><Glyph name="arrow-right" /></i></span></button>
+                <button type="button" className="lp-btn ghost" onClick={onApply}>{t('Apply for your restaurant')}</button>
               </In>
               <In delay={1000} className="lp-stage">
                 <div ref={winRef} className="lp-win">
                   <div className="lp-chrome">
                     <div className="dots"><i /><i /><i /></div>
-                    <div className="t"><b>Shiuli Kitchen</b> Gulshan · Thursday dinner</div>
-                    <div className="tabs"><span>Today</span><span className="on">Floor</span><span>Kitchen</span><span>Bills</span></div>
+                    <div className="t"><b>{t('Shiuli Kitchen')}</b> {t('Gulshan · Thursday dinner')}</div>
+                    <div className="tabs"><span>{t('Today')}</span><span className="on">{t('Floor')}</span><span>{t('Kitchen')}</span><span>{t('Bills')}</span></div>
                   </div>
                   <LiveFloor />
                 </div>
               </In>
-              <p className="small">A sample restaurant with made-up figures, to show how the floor works.</p>
+              <p className="small">{t('A sample restaurant with made-up figures, to show how the floor works.')}</p>
             </>
           )}
         </div>
       </header>
 
       <div className="lp-marq" aria-hidden="true">
-        <div className="tr">{[...MARQUEE, ...MARQUEE].map((t, i) => <span key={i}>{t}</span>)}</div>
+        <div className="tr">{[...MARQUEE, ...MARQUEE].map((m, i) => <span key={i}>{t(m)}</span>)}</div>
       </div>
 
       <section ref={storyRef} className="lp-story" id="service">
@@ -280,11 +285,11 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
           <div className="bgc" style={{ WebkitMask: 'none', mask: 'none', opacity: 0.9 }}><LiveBackground kind="steam" /></div>
           <div className="wrap grid">
             <div>
-              <div className="head" style={{ marginBottom: 34 }}><In><h2>One table's night, in four moves.</h2></In></div>
+              <div className="head" style={{ marginBottom: 34 }}><In><h2>{t("One table's night, in four moves.")}</h2></In></div>
               <div ref={railRef} className="lp-steps">
                 <div className="rail" />
                 {STEPS.map(([title, text], i) => (
-                  <div key={title} className={`lp-step${step === i ? ' on' : ''}`}><h3>{title}</h3><p>{text}</p></div>
+                  <div key={title} className={`lp-step${step === i ? ' on' : ''}`}><h3>{t(title!)}</h3><p>{t(text!)}</p></div>
                 ))}
               </div>
             </div>
@@ -295,7 +300,7 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
 
       <section className="lp-say">
         <div className="wrap">
-          <p ref={sayRef}>{SAY.split(' ').map((w, i) => <React.Fragment key={i}>{i > 0 && ' '}<span className={SAY_BRIGHT.has(w) ? 'br' : ''}>{w}</span></React.Fragment>)}</p>
+          <p ref={sayRef} key={lang}>{t(SAY).split(' ').map((w, i) => <React.Fragment key={i}>{i > 0 && ' '}<span className={SAY_BRIGHT.has(w) ? 'br' : ''}>{w}</span></React.Fragment>)}</p>
         </div>
       </section>
 
@@ -303,40 +308,40 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
         <div className="bgc"><LiveBackground kind="embers" /></div>
         <div className="wrap">
           <div className="head">
-            <In><h2>The kitchen sees time, not tickets.</h2></In>
-            <In delay={120}><p className="lead">Each ticket warms from green to brass to coral as it waits. Cooks bump it when it leaves the pass, and the rest slide over.</p></In>
+            <In><h2>{t('The kitchen sees time, not tickets.')}</h2></In>
+            <In delay={120}><p className="lead">{t('Each ticket warms from green to brass to coral as it waits. Cooks bump it when it leaves the pass, and the rest slide over.')}</p></In>
           </div>
           <In delay={200}><KitchenDemo /></In>
-          <p className="small" style={{ marginTop: 12 }}>Sample tickets on a sped-up clock, so the colours change while you watch.</p>
+          <p className="small" style={{ marginTop: 12 }}>{t('Sample tickets on a sped-up clock, so the colours change while you watch.')}</p>
         </div>
       </section>
 
       <section className="sec" id="features" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <div className="head"><In><h2>Everything else, kept quiet until you need it.</h2></In></div>
+          <div className="head"><In><h2>{t('Everything else, kept quiet until you need it.')}</h2></In></div>
           <div ref={bentoRef} className="lp-bento">
             <Card className="w4">{(seen) => (<>
-              <h3>Reservations</h3><p>Tonight's book fills in as guests confirm. Walk-ins slot into the gaps on their own.</p>
+              <h3>{t('Reservations')}</h3><p>{t("Tonight's book fills in as guests confirm. Walk-ins slot into the gaps on their own.")}</p>
               <Slots shown={seen} />
             </>)}</Card>
             <Card delay={100}>{() => (<>
-              <h3>Menu</h3><p>Mark a dish sold out once, and it is off every screen.</p>
+              <h3>{t('Menu')}</h3><p>{t('Mark a dish sold out once, and it is off every screen.')}</p>
               <div className="vis lp-menu">
-                <div className="lp-row"><span><i className="lp-sw on" />Kacchi biryani</span><span>৳690</span></div>
-                <div className="lp-row"><span><Toggle86 />Chingri malai</span><span>৳890</span></div>
-                <div className="lp-row"><span><i className="lp-sw on" />Mishti doi</span><span>৳180</span></div>
+                <div className="lp-row"><span><i className="lp-sw on" />{t('Kacchi biryani')}</span><span>৳690</span></div>
+                <div className="lp-row"><span><Toggle86 />{t('Chingri malai')}</span><span>৳890</span></div>
+                <div className="lp-row"><span><i className="lp-sw on" />{t('Mishti doi')}</span><span>৳180</span></div>
               </div>
             </>)}</Card>
             <Card className="w3">{() => (<>
-              <h3>Stock</h3><p>Recipes take stock off as dishes sell, and low items show before the rush.</p>
+              <h3>{t('Stock')}</h3><p>{t('Recipes take stock off as dishes sell, and low items show before the rush.')}</p>
               <div className="vis lp-shifts">
                 {[['Rice', '0%', '82%', '0ms'], ['Beef', '0%', '64%', '120ms'], ['Hilsa', '0%', '28%', '240ms'], ['Ghee', '0%', '51%', '360ms']].map(([n, s, w, d]) => (
-                  <div key={n}><span>{n}</span><b style={{ '--s': s, '--w': w, '--d': d } as React.CSSProperties} /></div>
+                  <div key={n}><span>{t(n!)}</span><b style={{ '--s': s, '--w': w, '--d': d } as React.CSSProperties} /></div>
                 ))}
               </div>
             </>)}</Card>
             <Card className="w3" delay={100}>{() => (<>
-              <h3>Reports</h3><p>Sales, covers and the money breakdown from paid bills, so they match the till.</p>
+              <h3>{t('Reports')}</h3><p>{t('Sales, covers and the money breakdown from paid bills, so they match the till.')}</p>
               <svg className="vis lp-spark" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
                 <defs><linearGradient id="lp-sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#e2bd86" stopOpacity=".35" /><stop offset="1" stopColor="#e2bd86" stopOpacity="0" /></linearGradient></defs>
                 <path className="a" d="M0,96 C40,92 60,70 100,74 C140,78 160,50 200,46 C240,42 260,60 300,30 C340,10 370,22 400,14 L400,120 L0,120Z" />
@@ -344,12 +349,12 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
               </svg>
             </>)}</Card>
             <Card className="w3">{() => (<>
-              <h3>Payments</h3><p>Cash with change, card, bKash and Nagad, split as many ways as the table wants.</p>
-              <div className="vis lp-chips"><span><i />Cash</span><span><i />Card</span><span><i style={{ background: 'var(--color-ember)' }} />bKash</span><span><i style={{ background: 'var(--color-gold)' }} />Nagad</span></div>
+              <h3>{t('Payments')}</h3><p>{t('Cash with change, card, bKash and Nagad, split as many ways as the table wants.')}</p>
+              <div className="vis lp-chips"><span><i />{t('Cash')}</span><span><i />{t('Card')}</span><span><i style={{ background: 'var(--color-ember)' }} />{t('bKash')}</span><span><i style={{ background: 'var(--color-gold)' }} />{t('Nagad')}</span></div>
             </>)}</Card>
             <Card className="w3" delay={100}>{() => (<>
-              <h3>Roles</h3><p>Hosts see the book, cooks see tickets, owners see money. Nobody wades through the rest.</p>
-              <div className="vis lp-chips"><span>Owner</span><span>Manager</span><span>Waiter</span><span>Host</span><span>Cashier</span><span>Chef</span></div>
+              <h3>{t('Roles')}</h3><p>{t('Hosts see the book, cooks see tickets, owners see money. Nobody wades through the rest.')}</p>
+              <div className="vis lp-chips">{['Owner', 'Manager', 'Waiter', 'Host', 'Cashier', 'Chef'].map((role) => <span key={role}>{t(role)}</span>)}</div>
             </>)}</Card>
           </div>
         </div>
@@ -357,11 +362,11 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
 
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <div className="head"><In><h2>The whole room, counted.</h2></In></div>
+          <div className="head"><In><h2>{t('The whole room, counted.')}</h2></In></div>
           <div className="lp-figs">
-            <Figure value={7} label="table states, seen at a glance" delay={0} />
-            <Figure value={6} label="staff roles, each with its own screens" delay={120} />
-            <Figure value={4} label="ways to pay, split any way" delay={240} />
+            <Figure value={7} label={t('table states, seen at a glance')} delay={0} />
+            <Figure value={6} label={t('staff roles, each with its own screens')} delay={120} />
+            <Figure value={4} label={t('ways to pay, split any way')} delay={240} />
           </div>
         </div>
       </section>
@@ -369,16 +374,16 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
       <section className="lp-cta">
         <div className="bgc"><LiveBackground kind="silk" /></div>
         <div className="wrap">
-          <In><h2>Tonight, run the room, <em>not the app.</em></h2></In>
+          <In><h2>{t('Tonight, run the room,')} <em>{t('not the app.')}</em></h2></In>
           <In delay={150} className="ctas">
-            <button ref={ctaApply} type="button" className="lp-btn gold" onClick={onApply}><span>Apply for your restaurant <i><Glyph name="arrow-right" /></i></span></button>
-            <button type="button" className="lp-btn ghost" onClick={onSignIn}>Sign in</button>
+            <button ref={ctaApply} type="button" className="lp-btn gold" onClick={onApply}><span>{t('Apply for your restaurant')} <i><Glyph name="arrow-right" /></i></span></button>
+            <button type="button" className="lp-btn ghost" onClick={onSignIn}>{t('Sign in')}</button>
           </In>
         </div>
       </section>
 
       <footer className="lp-foot">
-        <div className="wrap"><span>DineNiro · From the floor to the bill</span><span>Every restaurant is approved before it goes live.</span></div>
+        <div className="wrap"><span>{t('DineNiro · From the floor to the bill')}</span><span>{t('Every restaurant is approved before it goes live.')}</span></div>
       </footer>
     </div>
   );

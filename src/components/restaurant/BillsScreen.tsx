@@ -6,10 +6,14 @@ import { BrandMark } from '../brand';
 import { CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
+import { useT } from '../../lib/i18n';
 
 const METHOD_LABELS: Record<PaymentMethod, string> = { cash: 'Cash', card: 'Card', bkash: 'bKash', nagad: 'Nagad' };
 
-/** The printed slip, sized for 80 mm thermal paper. Before payment it is marked as a bill, not a receipt. */
+/**
+ * The printed slip, sized for 80 mm thermal paper. Before payment it is marked as a bill, not a receipt.
+ * It stays in English whichever language the staff use, since it goes to the guest and the tax records.
+ */
 function PrintedReceipt({ receipt }: { receipt: Receipt }) {
   const { bill, lines, restaurant } = receipt;
   const paid = bill.status === 'paid';
@@ -47,6 +51,7 @@ function PrintedReceipt({ receipt }: { receipt: Receipt }) {
 }
 
 function PaymentForm({ receipt, onPaid }: { receipt: Receipt; onPaid: (r: Receipt) => void }) {
+  const t = useT();
   const { calls } = useWorkspace();
   const { bill } = receipt;
   const remaining = Math.round((bill.total - bill.paid) * 100) / 100;
@@ -89,47 +94,48 @@ function PaymentForm({ receipt, onPaid }: { receipt: Receipt; onPaid: (r: Receip
     <form onSubmit={submit} className="flex flex-col gap-5">
       <ErrorNote message={error} />
       <div className="flex flex-col gap-2.5">
-        <h3 className="eyebrow m-0">Split</h3>
+        <h3 className="eyebrow m-0">{t('Split')}</h3>
         <div className="flex items-center justify-between rounded-2xl border border-gold-line bg-surface px-4 py-3">
-          <span className="text-[15px]">Ways</span>
+          <span className="text-[15px]">{t('Ways')}</span>
           <span className="flex items-center gap-4">
-            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream" aria-label="One fewer way" onClick={() => setWays(Math.max(1, ways - 1))}>−</button>
+            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream" aria-label={t('One fewer way')} onClick={() => setWays(Math.max(1, ways - 1))}>−</button>
             <span className="min-w-6 text-center font-mono text-xl font-medium">{ways}</span>
-            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream" aria-label="One more way" onClick={() => setWays(Math.min(20, ways + 1))}>+</button>
+            <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream" aria-label={t('One more way')} onClick={() => setWays(Math.min(20, ways + 1))}>+</button>
           </span>
-          <span key={ways} className="dn-rise font-mono text-lg font-medium text-gold">{ways > 1 ? `${taka(Math.ceil((bill.total / ways) * 100) / 100)} each` : 'Whole bill'}</span>
+          <span key={ways} className="dn-rise font-mono text-lg font-medium text-gold">{ways > 1 ? t('{amount} each', { amount: taka(Math.ceil((bill.total / ways) * 100) / 100) }) : t('Whole bill')}</span>
         </div>
       </div>
       <div className="flex flex-col gap-2.5">
-        <h3 className="eyebrow m-0">Payment {bill.payments.length + 1}{ways > 1 ? ` of ${ways}` : ''}</h3>
-        <div ref={methodTabs.ref} role="radiogroup" aria-label="Payment method" className="dn-tabs dn-tabs-square grid grid-cols-4 gap-2.5">
+        <h3 className="eyebrow m-0">{ways > 1 ? t('Payment {n} of {total}', { n: bill.payments.length + 1, total: ways }) : t('Payment {n}', { n: bill.payments.length + 1 })}</h3>
+        <div ref={methodTabs.ref} role="radiogroup" aria-label={t('Payment method')} className="dn-tabs dn-tabs-square grid grid-cols-4 gap-2.5">
           {methodTabs.pill}
           {PAYMENT_METHODS.map((m) => (
             <button key={m} type="button" role="radio" aria-checked={method === m} onClick={() => setMethod(m)}
               className={`min-h-16 cursor-pointer rounded-2xl border text-[15px] font-medium transition-colors duration-500 ${method === m ? 'border-transparent bg-transparent text-on-light' : 'border-gold-line bg-surface-2 text-cream'}`}>
-              {METHOD_LABELS[m]}
+              {t(METHOD_LABELS[m])}
             </button>
           ))}
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="field">Amount (৳)<input className="input text-lg font-medium" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        <label className="field">{t('Amount (৳)')}<input className="input text-lg font-medium" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
         {method === 'cash' ? (
-          <label className="field">Cash received (৳)<input className="input text-lg font-medium" inputMode="decimal" value={tendered} onChange={(e) => setTendered(e.target.value)} placeholder={String(Math.ceil(value / 500) * 500 || '')} /></label>
+          <label className="field">{t('Cash received (৳)')}<input className="input text-lg font-medium" inputMode="decimal" value={tendered} onChange={(e) => setTendered(e.target.value)} placeholder={String(Math.ceil(value / 500) * 500 || '')} /></label>
         ) : (
-          <label className="field">{method === 'card' ? 'Card slip number (optional)' : 'Transaction ID'}
+          <label className="field">{method === 'card' ? t('Card slip number (optional)') : t('Transaction ID')}
             <input className="input" required={method !== 'card'} value={reference} onChange={(e) => setReference(e.target.value)} maxLength={100} />
           </label>
         )}
       </div>
-      {change > 0 && <div className="dn-rise flex items-center justify-between rounded-xl bg-ok-bg px-4 py-3 text-ok"><span>Change due</span><span className="font-mono text-xl font-medium"><CountUp value={change} format={(n) => taka(Math.round(n * 100) / 100)} /></span></div>}
-      {change < 0 && <p className="m-0 text-sm text-warn">Cash received is less than the amount.</p>}
-      <button type="submit" className="btn btn-gold btn-lg" disabled={busy || !(value > 0) || change < 0}>Take {taka(value || 0)}</button>
+      {change > 0 && <div className="dn-rise flex items-center justify-between rounded-xl bg-ok-bg px-4 py-3 text-ok"><span>{t('Change due')}</span><span className="font-mono text-xl font-medium"><CountUp value={change} format={(n) => taka(Math.round(n * 100) / 100)} /></span></div>}
+      {change < 0 && <p className="m-0 text-sm text-warn">{t('Cash received is less than the amount.')}</p>}
+      <button type="submit" className="btn btn-gold btn-lg" disabled={busy || !(value > 0) || change < 0}>{t('Take {amount}', { amount: taka(value || 0) })}</button>
     </form>
   );
 }
 
 function BillDetail({ billId, onChanged }: { billId: string; onChanged: () => void }) {
+  const t = useT();
   const { calls, role } = useWorkspace();
   const { data: receipt, error, setData } = usePolling(() => calls.receipt(billId), 20_000, [calls, billId]);
   const [discount, setDiscount] = React.useState('');
@@ -153,26 +159,26 @@ function BillDetail({ billId, onChanged }: { billId: string; onChanged: () => vo
     <div className="dn-rise flex flex-wrap gap-8 p-6 sm:p-8">
       <div className="flex flex-none flex-col items-center gap-4">
         <PrintedReceipt receipt={receipt} />
-        <button type="button" className="btn w-[310px]" onClick={() => window.print()}>{bill.status === 'paid' ? 'Print receipt' : 'Print bill'}</button>
+        <button type="button" className="btn w-[310px]" onClick={() => window.print()}>{bill.status === 'paid' ? t('Print receipt') : t('Print bill')}</button>
       </div>
       <div className="flex min-w-[300px] flex-1 flex-col gap-5">
         <div className="flex items-baseline justify-between">
-          <h2 className="t-title">Table {bill.tableLabel}</h2>
+          <h2 className="t-title">{t('Table {n}', { n: bill.tableLabel })}</h2>
           <span className="font-mono text-[28px] font-medium text-gold">{taka(bill.total)}</span>
         </div>
         {bill.status === 'paid' ? (
-          <p className="m-0 rounded bg-ok-bg px-4 py-3 text-ok">Paid in full at {clockTime(bill.paidAt!)}. The table is free again.</p>
+          <p className="m-0 rounded bg-ok-bg px-4 py-3 text-ok">{t('Paid in full at {time}. The table is free again.', { time: clockTime(bill.paidAt!) })}</p>
         ) : (
           <>
-            {bill.paid > 0 && <p className="m-0 text-muted">{taka(bill.paid)} paid · <span className="font-medium text-cream">{taka(Math.round((bill.total - bill.paid) * 100) / 100)} left</span></p>}
+            {bill.paid > 0 && <p className="m-0 text-muted">{t('{amount} paid', { amount: taka(bill.paid) })} · <span className="font-medium text-cream">{t('{amount} left', { amount: taka(Math.round((bill.total - bill.paid) * 100) / 100) })}</span></p>}
             {can.supervise(role) && bill.payments.length === 0 && (
               <div className="flex flex-wrap items-end gap-2.5">
-                <label className="field flex-1">Discount on food (৳)<input className="input" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder={bill.discount ? String(bill.discount) : '0'} /></label>
-                <button type="button" className="btn" onClick={() => void applyDiscount()}>Apply</button>
+                <label className="field flex-1">{t('Discount on food (৳)')}<input className="input" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder={bill.discount ? String(bill.discount) : '0'} /></label>
+                <button type="button" className="btn" onClick={() => void applyDiscount()}>{t('Apply')}</button>
               </div>
             )}
             <ErrorNote message={discountError} />
-            {can.takePayment(role) ? <PaymentForm receipt={receipt} onPaid={(r) => { setData(r); onChanged(); }} /> : <p className="m-0 text-muted">A cashier or manager takes the payment.</p>}
+            {can.takePayment(role) ? <PaymentForm receipt={receipt} onPaid={(r) => { setData(r); onChanged(); }} /> : <p className="m-0 text-muted">{t('A cashier or manager takes the payment.')}</p>}
           </>
         )}
       </div>
@@ -181,6 +187,7 @@ function BillDetail({ billId, onChanged }: { billId: string; onChanged: () => vo
 }
 
 export function BillsScreen({ billId }: { billId?: string }) {
+  const t = useT();
   const { calls, go } = useWorkspace();
   const { data: bills, error, refresh } = usePolling(() => calls.bills(), 10_000, [calls]);
   // With no bill chosen, show the oldest open one, and keep showing it after it is paid.
@@ -191,28 +198,28 @@ export function BillsScreen({ billId }: { billId?: string }) {
 
   return (
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
-      <aside aria-label="Bills" className="relative isolate flex w-full flex-col gap-4 border-r border-gold-hair bg-surface px-5 py-6 lg:w-[320px] lg:flex-none">
-        <ScreenHeader title="Bills" />
+      <aside aria-label={t('Bills')} className="relative isolate flex w-full flex-col gap-4 border-r border-gold-hair bg-surface px-5 py-6 lg:w-[320px] lg:flex-none">
+        <ScreenHeader title={t('Bills')} />
         <ErrorNote message={error} />
-        {bills?.length === 0 && <p className="m-0 text-sm text-muted">No bills yet today. Print one from a table's order.</p>}
+        {bills?.length === 0 && <p className="m-0 text-sm text-muted">{t('No bills yet today. Print one from a table\'s order.')}</p>}
         <ul className="dn-stagger m-0 flex list-none flex-col p-0">
           {bills?.map((b) => (
             <li key={b.id}>
               <button type="button" onClick={() => go({ name: 'bills', billId: b.id })} aria-current={b.id === selected ? 'true' : undefined}
                 className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 border-b border-gold-hair bg-transparent px-2 py-3 text-left text-cream transition-colors duration-300 ${b.id === selected ? 'bg-raised' : 'hover:bg-surface-2'}`}>
                 <span className="flex flex-1 flex-col gap-1">
-                  <span className="text-sm font-medium">#{String(b.number).padStart(4, '0')} · Table {b.tableLabel}</span>
-                  <span className="text-xs text-faint">{clockTime(b.paidAt ?? b.createdAt)} · {b.status === 'paid' ? (b.methods || 'paid') : b.paid > 0 ? `${taka(b.paid)} paid` : 'waiting'}</span>
+                  <span className="text-sm font-medium">#{String(b.number).padStart(4, '0')} · {t('Table {n}', { n: b.tableLabel })}</span>
+                  <span className="text-xs text-faint">{clockTime(b.paidAt ?? b.createdAt)} · {b.status === 'paid' ? (b.methods || t('paid')) : b.paid > 0 ? t('{amount} paid', { amount: taka(b.paid) }) : t('waiting')}</span>
                 </span>
                 <span className="font-mono text-sm">{taka(b.total)}</span>
-                <span className={`rounded-full px-2 py-1 text-[11px] font-medium transition-colors duration-500 ${b.status === 'paid' ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn'}`}>{b.status === 'paid' ? 'Paid' : 'Open'}</span>
+                <span className={`rounded-full px-2 py-1 text-[11px] font-medium transition-colors duration-500 ${b.status === 'paid' ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn'}`}>{b.status === 'paid' ? t('Paid') : t('Open')}</span>
               </button>
             </li>
           ))}
         </ul>
       </aside>
       <main className="min-w-0 flex-1">
-        {selected ? <BillDetail key={selected} billId={selected} onChanged={() => void refresh()} /> : <p className="p-8 text-muted">Choose a bill.</p>}
+        {selected ? <BillDetail key={selected} billId={selected} onChanged={() => void refresh()} /> : <p className="p-8 text-muted">{t('Choose a bill.')}</p>}
       </main>
     </div>
   );

@@ -6,6 +6,7 @@ import { ErrorNote } from '../ui';
 import { afterLeave, CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
+import { fill, useT } from '../../lib/i18n';
 
 const COLUMNS: { status: TicketStatus; title: string; action: string; button: string }[] = [
   { status: 'new', title: 'New', action: 'Start', button: 'bg-gold text-on-light' },
@@ -25,6 +26,7 @@ function timerStyle(minutes: number, status: TicketStatus) {
 function Ticket({ ticket, column, now, station, onMoved }: {
   ticket: KitchenTicket; column: (typeof COLUMNS)[number]; now: number; station: Station | 'all'; onMoved: () => void;
 }) {
+  const t = useT();
   const { calls, role } = useWorkspace();
   const [busy, setBusy] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
@@ -59,7 +61,7 @@ function Ticket({ ticket, column, now, station, onMoved }: {
           <span className="text-xs text-muted">#{ticket.number} · {ticket.serverName ?? '—'}</span>
         </div>
         <span className={`rounded-lg px-2.5 py-2 font-mono text-lg font-medium tabular-nums transition-colors duration-1000 ${timerStyle(minutes, ticket.status)}`}>
-          {minutes}m{late && <span className="sr-only"> late</span>}
+          {minutes}m{late && <span className="sr-only"> {t('late')}</span>}
         </span>
       </div>
       <ul className="m-0 flex list-none flex-col gap-2.5 px-4 pb-3.5 pt-1">
@@ -74,7 +76,7 @@ function Ticket({ ticket, column, now, station, onMoved }: {
       {mayMove && (
         <button type="button" disabled={busy} onClick={() => void move()}
           className={`min-h-14 w-full cursor-pointer rounded-b-[14px] border-0 text-[15px] font-medium transition-[filter] duration-300 hover:brightness-110 disabled:opacity-60 ${column.button}`}>
-          {column.action}
+          {t(column.action)}
         </button>
       )}
     </article>
@@ -82,6 +84,7 @@ function Ticket({ ticket, column, now, station, onMoved }: {
 }
 
 export function KitchenScreen() {
+  const t = useT();
   const { calls } = useWorkspace();
   const now = useNow(10_000);
   const { data, error, refresh } = usePolling(() => calls.kitchen(), 5_000, [calls]);
@@ -95,15 +98,15 @@ export function KitchenScreen() {
 
   return (
     <main className="flex min-h-screen flex-1 flex-col gap-4 bg-ink-deep px-6 py-6">
-      <ScreenHeader title={<>Kitchen</>}>
+      <ScreenHeader title={<>{t('Kitchen')}</>}>
         <div className="flex flex-wrap items-center gap-4">
-          <span className="text-sm text-muted"><CountUp value={active.length} /> open{late > 0 && <> · <span className="font-medium text-danger">{late} late</span></>}</span>
-          <div ref={stationTabs.ref} role="tablist" aria-label="Station" className="dn-tabs flex flex-wrap gap-2">
+          <span className="text-sm text-muted">{fill(t('{n} open'), { n: <CountUp value={active.length} /> })}{late > 0 && <> · <span className="font-medium text-danger">{t('{n} late', { n: late })}</span></>}</span>
+          <div ref={stationTabs.ref} role="tablist" aria-label={t('Station')} className="dn-tabs flex flex-wrap gap-2">
             {stationTabs.pill}
             {(['all', ...STATIONS] as const).map((s) => (
               <button key={s} type="button" role="tab" aria-selected={station === s} onClick={() => setStation(s)}
                 className={`chip ${station === s ? 'chip-on' : ''}`}>
-                {s === 'all' ? 'All stations' : STATION_LABELS[s]}
+                {s === 'all' ? t('All stations') : t(STATION_LABELS[s])}
               </button>
             ))}
           </div>
@@ -116,14 +119,14 @@ export function KitchenScreen() {
           const list = tickets.filter((t) => t.status === column.status)
             .sort((a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime());
           return (
-            <section key={column.status} aria-label={column.title} className="flex min-h-0 flex-col gap-3">
+            <section key={column.status} aria-label={t(column.title)} className="flex min-h-0 flex-col gap-3">
               <div className="flex items-center justify-between border-b border-line pb-2.5">
-                <h2 className="eyebrow m-0 text-xs">{column.title}</h2>
+                <h2 className="eyebrow m-0 text-xs">{t(column.title)}</h2>
                 <span className="font-mono text-[13px] text-muted"><CountUp value={list.length} /></span>
               </div>
               <div className="dn-stagger flex flex-col gap-3 pb-5">
                 {list.map((t) => <Ticket key={t.id} ticket={t} column={column} now={now + skew} station={station} onMoved={() => void refresh()} />)}
-                {data && list.length === 0 && <p className="m-0 py-6 text-center text-sm text-faint">Nothing here.</p>}
+                {data && list.length === 0 && <p className="m-0 py-6 text-center text-sm text-faint">{t('Nothing here.')}</p>}
               </div>
             </section>
           );

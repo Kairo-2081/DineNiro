@@ -1,5 +1,6 @@
 import React from 'react';
 import { useReducedMotion } from '../motion';
+import { useT } from '../../lib/i18n';
 
 /*
  * Moving demos of the product for the front page. Everything here is sample data for a made-up
@@ -17,23 +18,25 @@ const TABLES: [number, Shape, number, number, number][] = [
   [5, 'sq', 12, 72, 1], [6, 'round', 24, 72, 4], [7, 'long', 39, 72, 5], [8, 'sq', 54, 72, 2],
   [9, 'round', 75, 26, 0], [10, 'round', 87, 26, 3], [11, 'sq', 75, 58, 4], [12, 'sq', 87, 58, 6], [13, 'long', 81, 86, 2], [14, 'round', 66, 86, 0],
 ];
-const EVENT_TEXT: Record<string, (n: number) => string> = {
-  reserved: (n) => `Table ${n} booked for 8:15`, seated: (n) => `Table ${n} seated`, cooking: (n) => `Table ${n} order fired`,
-  ready: (n) => `Table ${n} ready to run`, served: (n) => `Table ${n} served`, bill: (n) => `Table ${n} asked for the bill`, free: (n) => `Table ${n} paid and free`,
+const EVENT_TEXT: Record<string, string> = {
+  reserved: 'Table {n} booked for 8:15', seated: 'Table {n} seated', cooking: 'Table {n} order fired',
+  ready: 'Table {n} ready to run', served: 'Table {n} served', bill: 'Table {n} asked for the bill', free: 'Table {n} paid and free',
 };
 
-type FeedItem = { id: number; text: string; colour: string; time: string };
+/** `text` is English source text; it is translated when shown, so the feed follows a language switch. */
+type FeedItem = { id: number; text: string; n: number; colour: string; time: string };
 
 /** A floor plan whose tables move through the evening on their own, with a feed of what just happened. */
 export function LiveFloor() {
   const reduced = useReducedMotion();
+  const t = useT();
   const [states, setStates] = React.useState(() => TABLES.map((t) => t[4]));
   const [popped, setPopped] = React.useState<number | null>(null);
   const [covers, setCovers] = React.useState(86);
   const [feed, setFeed] = React.useState<FeedItem[]>([
-    { id: 3, text: 'Table 10 ready to run', colour: '#9fd1a6', time: '7:41' },
-    { id: 2, text: 'Table 12 order fired', colour: '#ff7a5c', time: '7:39' },
-    { id: 1, text: 'Table 3 seated, party of 6', colour: '#e2bd86', time: '7:38' },
+    { id: 3, text: 'Table {n} ready to run', n: 10, colour: '#9fd1a6', time: '7:41' },
+    { id: 2, text: 'Table {n} order fired', n: 12, colour: '#ff7a5c', time: '7:39' },
+    { id: 1, text: 'Table {n} seated, party of 6', n: 3, colour: '#e2bd86', time: '7:38' },
   ]);
   const minute = React.useRef(42);
   const nextId = React.useRef(4);
@@ -51,7 +54,7 @@ export function LiveFloor() {
       const time = `${7 + Math.floor(minute.current / 60)}:${String(minute.current % 60).padStart(2, '0')}`;
       const id = nextId.current++;
       setStates(next);
-      setFeed((f) => [{ id, text: EVENT_TEXT[key]!(TABLES[k]![0]), colour, time }, ...f].slice(0, 5));
+      setFeed((f) => [{ id, text: EVENT_TEXT[key]!, n: TABLES[k]![0], colour, time }, ...f].slice(0, 5));
       if (key === 'seated') setCovers((c) => c + 4);
       setPopped(k);
       setTimeout(() => setPopped(null), 500);
@@ -64,34 +67,34 @@ export function LiveFloor() {
     <div className="lp-wbody">
       <div className="lp-floorwrap">
         <div className="lp-kpis">
-          <div className="lp-kpi"><small>Covers tonight</small><b>{covers}</b></div>
-          <div className="lp-kpi"><small>Tables open</small><b>{open} / 14</b></div>
-          <div className="lp-kpi"><small>Avg ticket</small><b>৳1,840</b></div>
-          <div className="lp-kpi"><small>Longest wait</small><b>11:04</b></div>
+          <div className="lp-kpi"><small>{t('Covers tonight')}</small><b>{covers}</b></div>
+          <div className="lp-kpi"><small>{t('Tables open')}</small><b>{open} / 14</b></div>
+          <div className="lp-kpi"><small>{t('Avg ticket')}</small><b>৳1,840</b></div>
+          <div className="lp-kpi"><small>{t('Longest wait')}</small><b>11:04</b></div>
         </div>
-        <div className="lp-floor" role="img" aria-label="Sample floor plan with fourteen tables changing state">
-          <div className="zone" style={{ left: 14, top: 10 }}>Window</div>
-          <div className="zone" style={{ left: 14, bottom: 10 }}>Main hall</div>
-          <div className="zone" style={{ right: 14, top: 10 }}>Terrace</div>
+        <div className="lp-floor" role="img" aria-label={t('Sample floor plan with fourteen tables changing state')}>
+          <div className="zone" style={{ left: 14, top: 10 }}>{t('Window')}</div>
+          <div className="zone" style={{ left: 14, bottom: 10 }}>{t('Main hall')}</div>
+          <div className="zone" style={{ right: 14, top: 10 }}>{t('Terrace')}</div>
           <div className="wall" style={{ left: '64%', top: 0, bottom: '38%', width: 1 }} />
           {TABLES.map(([n, shape, x, y], i) => {
             const [key, label] = STATES[states[i]!]!;
             return (
               <div key={n} className={`lp-tb ${shape} ${key}${popped === i ? ' pop' : ''}`} style={{ left: `${x}%`, top: `${y}%` }}>
-                <div><b>{n}</b><small>{label}</small></div>
+                <div><b>{n}</b><small>{t(label)}</small></div>
               </div>
             );
           })}
         </div>
         <div className="lp-legend">
-          {STATES.map(([key, label, colour]) => <div key={key}><i style={{ background: colour }} />{label}</div>)}
+          {STATES.map(([key, label, colour]) => <div key={key}><i style={{ background: colour }} />{t(label)}</div>)}
         </div>
       </div>
       <aside className="lp-side">
-        <h4>Happening now</h4>
+        <h4>{t('Happening now')}</h4>
         <div className="lp-feed">
           {feed.map((e) => (
-            <div key={e.id} className="lp-ev"><i style={{ background: e.colour }} /><span>{e.text}</span><em>{e.time}</em></div>
+            <div key={e.id} className="lp-ev"><i style={{ background: e.colour }} /><span>{t(e.text, { n: e.n })}</span><em>{e.time}</em></div>
           ))}
         </div>
       </aside>
@@ -120,6 +123,7 @@ function makeTicket(id: number, age: number): DemoTicket {
 /** A kitchen rail on a sped-up clock: tickets warm from sage to brass to coral, and the oldest is bumped every few seconds. */
 export function KitchenDemo() {
   const reduced = useReducedMotion();
+  const tr = useT();
   const nextId = React.useRef(26);
   const [tickets, setTickets] = React.useState<DemoTicket[]>(() => [760, 640, 520, 300, 140, 30].map((age, i) => makeTicket(20 + i, age)));
 
@@ -147,21 +151,21 @@ export function KitchenDemo() {
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
   return (
     <div className="lp-kds">
-      <div className="top"><span><b>Hot line</b> · {live.length} open</span><span>Average <b className="num">{clock(average)}</b> · Target 12:00</span></div>
+      <div className="top"><span><b>{tr('Hot line')}</b> · {tr('{n} open', { n: live.length })}</span><span>{tr('Average')} <b className="num">{clock(average)}</b> · {tr('Target')} 12:00</span></div>
       <div className="lp-rail">
         {tickets.map((t) => (
           <div key={t.id} className={`lp-tk${t.age >= 720 ? ' late' : t.age >= 480 ? ' amber' : ''}${t.out ? ' out' : ''}`}>
             <div className="h"><b>T{t.table}</b><span>{clock(t.age)}</span></div>
-            <div className="who">#{t.id} · {t.server}</div>
+            <div className="who">#{t.id} · {tr(t.server)}</div>
             <ul>
               {t.items.map((item, i) => (
                 <React.Fragment key={i}>
-                  <li><b>{item.qty}×</b>{item.dish}</li>
-                  {item.note && <div className="mod">{item.note}</div>}
+                  <li><b>{item.qty}×</b>{tr(item.dish)}</li>
+                  {item.note && <div className="mod">{tr(item.note)}</div>}
                 </React.Fragment>
               ))}
             </ul>
-            <button type="button" onClick={() => bump(t.id)}>Bump</button>
+            <button type="button" onClick={() => bump(t.id)}>{tr('Bump')}</button>
           </div>
         ))}
       </div>
@@ -172,6 +176,7 @@ export function KitchenDemo() {
 /** The four steps of one table's night, shown on a tablet beside the story text. */
 export function StoryDevice({ step }: { step: number }) {
   const reduced = useReducedMotion();
+  const t = useT();
   const [total, setTotal] = React.useState(0);
   React.useEffect(() => {
     if (step !== 3) return;
@@ -190,37 +195,37 @@ export function StoryDevice({ step }: { step: number }) {
   const on = (n: number) => `lp-st${step === n ? ' on' : ''}`;
   return (
     <div className="lp-dev">
-      <div className="hd"><span><b>Table 6</b> · Window</span><span className="num">{['7:42 PM', '7:49 PM', '8:01 PM', '8:46 PM'][step]}</span></div>
+      <div className="hd"><span><b>{t('Table {n}', { n: 6 })}</b> · {t('Window')}</span><span className="num">{['7:42 PM', '7:49 PM', '8:01 PM', '8:46 PM'][step]}</span></div>
       <div className={on(0)}>
-        <div className="x lp-tag" style={k(0)}><i style={{ background: 'var(--color-gold)' }} />Seated by Nadia</div>
-        <div className="x big" style={k(1)}>Party of four</div>
+        <div className="x lp-tag" style={k(0)}><i style={{ background: 'var(--color-gold)' }} />{t('Seated by Nadia')}</div>
+        <div className="x big" style={k(1)}>{t('Party of four')}</div>
         <div className="x lp-faces" style={k(2)}><i style={{ background: '#e2bd86' }}>RA</i><i style={{ background: '#c99a8b' }}>SM</i><i style={{ background: '#9fb6c9' }}>TK</i><i style={{ background: '#a9c9a0' }}>FN</i></div>
-        <div className="x lp-row" style={k(3)}><span>Note</span><span>Birthday, window seat asked</span></div>
-        <div className="x lp-row" style={k(4)}><span>Server</span><span>Rakib</span></div>
+        <div className="x lp-row" style={k(3)}><span>{t('Note')}</span><span>{t('Birthday, window seat asked')}</span></div>
+        <div className="x lp-row" style={k(4)}><span>{t('Server')}</span><span>{t('Rakib')}</span></div>
       </div>
       <div className={on(1)}>
-        <div className="x lp-tag" style={k(0)}><i style={{ background: 'var(--color-ember)' }} />Sent to kitchen</div>
+        <div className="x lp-tag" style={k(0)}><i style={{ background: 'var(--color-ember)' }} />{t('Sent to kitchen')}</div>
         <div className="x lp-send" style={k(1)}><i /></div>
-        <div className="x lp-row" style={k(2)}><span>2 × Beef tehari</span><span>Hot line</span></div>
-        <div className="x lp-row" style={k(3)}><span>1 × Shorshe ilish</span><span>Hot line</span></div>
-        <div className="x lp-row" style={k(4)}><span>4 × Borhani</span><span>Bar</span></div>
-        <div className="x" style={{ ...k(5), color: 'var(--color-ember)', fontSize: 14 }}>No peanuts on seat 3</div>
+        <div className="x lp-row" style={k(2)}><span>2 × {t('Beef tehari')}</span><span>{t('Hot line')}</span></div>
+        <div className="x lp-row" style={k(3)}><span>1 × {t('Shorshe ilish')}</span><span>{t('Hot line')}</span></div>
+        <div className="x lp-row" style={k(4)}><span>4 × {t('Borhani')}</span><span>{t('Bar')}</span></div>
+        <div className="x" style={{ ...k(5), color: 'var(--color-ember)', fontSize: 14 }}>{t('No peanuts on seat 3')}</div>
       </div>
       <div className={on(2)}>
-        <div className="x lp-tag" style={k(0)}><i style={{ background: 'var(--color-sage)' }} />Ready at the pass</div>
+        <div className="x lp-tag" style={k(0)}><i style={{ background: 'var(--color-sage)' }} />{t('Ready at the pass')}</div>
         <div className="x lp-ring" style={k(1)}>
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle className="bgr" cx="50" cy="50" r="44" /><circle className="fg" cx="50" cy="50" r="44" pathLength={1} /></svg>
-          <div><span><b>11:24</b><span className="small">from order</span></span></div>
+          <div><span><b>11:24</b><span className="small">{t('from order')}</span></span></div>
         </div>
-        <div className="x lp-row" style={k(2)}><span>Runner</span><span>Rakib, on the way</span></div>
+        <div className="x lp-row" style={k(2)}><span>{t('Runner')}</span><span>{t('Rakib, on the way')}</span></div>
       </div>
       <div className={on(3)}>
-        <div className="x lp-row" style={k(0)}><span>Food</span><span>৳3,960</span></div>
-        <div className="x lp-row" style={k(1)}><span>Drinks</span><span>৳640</span></div>
-        <div className="x lp-row" style={k(2)}><span>VAT and service</span><span>৳260</span></div>
+        <div className="x lp-row" style={k(0)}><span>{t('Food')}</span><span>৳3,960</span></div>
+        <div className="x lp-row" style={k(1)}><span>{t('Drinks')}</span><span>৳640</span></div>
+        <div className="x lp-row" style={k(2)}><span>{t('VAT and service')}</span><span>৳260</span></div>
         <div className="x big num" style={k(3)}>৳{total.toLocaleString('en-IN')}</div>
-        <div className="x" style={{ ...k(4), display: 'flex', gap: 8, flexWrap: 'wrap' }}><span className="lp-tag">Split 2 ways</span><span className="lp-tag">bKash</span><span className="lp-tag">Card</span></div>
-        <div className="lp-paid">Paid</div>
+        <div className="x" style={{ ...k(4), display: 'flex', gap: 8, flexWrap: 'wrap' }}><span className="lp-tag">{t('Split {n} ways', { n: 2 })}</span><span className="lp-tag">{t('bKash')}</span><span className="lp-tag">{t('Card')}</span></div>
+        <div className="lp-paid">{t('Paid')}</div>
       </div>
     </div>
   );

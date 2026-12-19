@@ -52,6 +52,7 @@ by the screens.
 | --- | --- |
 | **Six staff roles, one service** | Owners, managers, waiters, hosts, cashiers and chefs each see only the screens they use, on the same live data. |
 | **Where it runs** | In the browser on any tablet, phone or till PC, and installable to the home screen as a full-screen app. Receipts are laid out for 80 mm thermal printers. |
+| **বাংলা or English** | A বাংলা / English switch on the front page, the top bar and the side menu turns every screen into Bangla for staff who don't read English, and each device remembers the choice. Printed bills, receipts and CSV exports stay in English for guests and the accounts. |
 | **Local payments** | Cash with change, card, bKash and Nagad, split as many ways as the table wants. VAT and service charge at each restaurant's own rates. |
 | **Trust built in** | A platform admin approves every restaurant before it can trade; every approval, rejection and suspension is audited with a reason. |
 | **Data** | 19 PostgreSQL tables, 37 foreign keys, 30 check constraints and an exclusion constraint. The API's queries go through 67 `dineniro_*` database functions. |
@@ -577,6 +578,7 @@ length, so the interface is built to be glanced at rather than read.
 | **Kitchen** | Each ticket's timer and top edge go from sage to brass at 10 minutes and to coral after 15, when the ticket lifts with a coral shadow. |
 | **Motion** | One easing curve (expo out), transform and opacity only. On the front page a curtain lifts once per visit, headlines settle out of a blur letter by letter, the product window tilts flat as you scroll, one table's night plays out in a pinned story, words light up as you read and a live kitchen rail runs on a sped-up clock. Inside the app each screen eases in, a marker slides between tabs and side-menu items, lists arrive one item after another, numbers count to new values, report bars grow from their base, dialogs rise out of a blur and a bumped kitchen ticket lifts away. |
 | **Moving backgrounds** | Drawn live by the graphics card: candlelight behind the front page's hero, steam behind the table story, embers behind the kitchen and gold silk behind the closing line and the owner and admin headings. They follow the pointer a little, stop drawing when off screen and fall back to a still glow without WebGL. |
+| **Bangla** | Noto Serif Bengali sits beside Fraunces for headings and Hind Siliguri beside Geist for text, loaded only when Bangla is on screen. Bangla gets looser line height and no negative tracking, and headlines settle in word by word so letters never split. Digits stay Latin so amounts and times match the till. All the Bangla lives in [`src/lib/bn.ts`](./src/lib/bn.ts), keyed by the English text. |
 | **Reduced motion** | With the system's reduce-motion setting on, every animation and background stands still. |
 
 The pieces live in [`src/components/motion.tsx`](./src/components/motion.tsx):

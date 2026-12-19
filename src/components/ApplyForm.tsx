@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import type { RestaurantApplication } from '../types';
 import { ErrorNote } from './ui';
+import { useT } from '../lib/i18n';
 
 const EMPTY: RestaurantApplication = {
   ownerName: '', ownerEmail: '', ownerPhone: '', username: '', password: '',
@@ -14,19 +15,20 @@ type Key = keyof RestaurantApplication;
 
 export function ApplyForm({ onCancel }: { onCancel: () => void }) {
   const { setSession } = useAuth();
+  const t = useT();
   const [form, setForm] = React.useState(EMPTY);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
 
   const field = (key: Key, label: string, options: { type?: string; required?: boolean; autoComplete?: string; hint?: string } = {}) => (
     <label className="field">
-      <span>{label}{options.required === false && <span className="text-faint"> (optional)</span>}</span>
+      <span>{t(label)}{options.required === false && <span className="text-faint"> {t('(optional)')}</span>}</span>
       <input
         className="input" type={options.type ?? 'text'} required={options.required !== false} autoComplete={options.autoComplete}
         value={form[key] ?? ''} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
         minLength={key === 'password' ? 8 : undefined}
       />
-      {options.hint && <span className="text-xs text-faint">{options.hint}</span>}
+      {options.hint && <span className="text-xs text-faint">{t(options.hint)}</span>}
     </label>
   );
 
@@ -37,7 +39,7 @@ export function ApplyForm({ onCancel }: { onCancel: () => void }) {
     try {
       setSession(await api.apply({ ...form, username: form.username?.trim() || undefined }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send the application.');
+      setError(err instanceof Error ? err.message : t('Could not send the application.'));
       setBusy(false);
     }
   };
@@ -45,16 +47,15 @@ export function ApplyForm({ onCancel }: { onCancel: () => void }) {
   return (
     <form onSubmit={submit} className="mx-auto flex max-w-4xl flex-col gap-8" aria-labelledby="apply-title">
       <div className="flex flex-col gap-3">
-        <h1 id="apply-title" className="t-page">Apply for your restaurant</h1>
+        <h1 id="apply-title" className="t-page">{t('Apply for your restaurant')}</h1>
         <p className="m-0 max-w-[60ch] text-muted">
-          A platform admin checks every application before the restaurant goes live. You can sign in straight away and
-          see where your application stands.
+          {t('A platform admin checks every application before the restaurant goes live. You can sign in straight away and see where your application stands.')}
         </p>
       </div>
       <ErrorNote message={error} />
 
       <fieldset className="panel m-0 grid gap-5 p-7 sm:grid-cols-2">
-        <legend className="eyebrow px-2">The restaurant</legend>
+        <legend className="eyebrow px-2">{t('The restaurant')}</legend>
         {field('restaurantName', 'Restaurant name')}
         {field('restaurantPhone', 'Restaurant phone', { type: 'tel' })}
         <div className="sm:col-span-2">{field('address', 'Street address', { autoComplete: 'street-address' })}</div>
@@ -67,7 +68,7 @@ export function ApplyForm({ onCancel }: { onCancel: () => void }) {
       </fieldset>
 
       <fieldset className="panel m-0 grid gap-5 p-7 sm:grid-cols-2">
-        <legend className="eyebrow px-2">You, the owner</legend>
+        <legend className="eyebrow px-2">{t('You, the owner')}</legend>
         {field('ownerName', 'Your name', { autoComplete: 'name' })}
         {field('ownerPhone', 'Your phone', { type: 'tel', autoComplete: 'tel' })}
         {field('ownerEmail', 'Email', { type: 'email', autoComplete: 'email' })}
@@ -76,8 +77,8 @@ export function ApplyForm({ onCancel }: { onCancel: () => void }) {
       </fieldset>
 
       <div className="flex flex-wrap justify-end gap-3">
-        <button type="button" className="btn" onClick={onCancel}>Back</button>
-        <button type="submit" className="btn btn-gold btn-lg" disabled={busy}>{busy ? 'Sending…' : 'Send application'}</button>
+        <button type="button" className="btn" onClick={onCancel}>{t('Back')}</button>
+        <button type="submit" className="btn btn-gold btn-lg" disabled={busy}>{busy ? t('Sending…') : t('Send application')}</button>
       </div>
     </form>
   );

@@ -56,7 +56,8 @@ export function SplitText({ text, delay = 0, className = '' }: { text: string; d
           <React.Fragment key={w}>
             {w > 0 && ' '}
             <span className="dn-word">
-              {[...word].map((ch) => <span key={index} className="dn-char" style={{ '--i': index++ } as React.CSSProperties}>{ch}</span>)}
+              {/* Bangla letters join into clusters, so a Bangla word settles in whole rather than letter by letter. */}
+              {(/[\u0980-\u09FF]/.test(word) ? [word] : [...word]).map((ch) => <span key={index} className="dn-char" style={{ '--i': index++ } as React.CSSProperties}>{ch}</span>)}
             </span>
           </React.Fragment>
         ))}
