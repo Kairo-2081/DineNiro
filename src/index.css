@@ -199,7 +199,75 @@
 
 .dn-fade-in { animation: dn-fade 1.6s ease both; }
 
+/* ---------- In-app motion ---------- */
+
+/* Each screen eases in when you move to it. */
+@keyframes dn-screen { from { opacity: 0; transform: translateY(10px); filter: blur(8px); } }
+.dn-screen { animation: dn-screen 0.7s var(--ease-out-expo) both; }
+
+/* Lists and grids arrive one item after another, then hold still while data refreshes. */
+.dn-stagger > * { animation: dn-enter 0.7s var(--ease-out-expo) both; animation-delay: calc(var(--n, 14) * 40ms); }
+.dn-stagger > :nth-child(1) { --n: 0; }
+.dn-stagger > :nth-child(2) { --n: 1; }
+.dn-stagger > :nth-child(3) { --n: 2; }
+.dn-stagger > :nth-child(4) { --n: 3; }
+.dn-stagger > :nth-child(5) { --n: 4; }
+.dn-stagger > :nth-child(6) { --n: 5; }
+.dn-stagger > :nth-child(7) { --n: 6; }
+.dn-stagger > :nth-child(8) { --n: 7; }
+.dn-stagger > :nth-child(9) { --n: 8; }
+.dn-stagger > :nth-child(10) { --n: 9; }
+.dn-stagger > :nth-child(11) { --n: 10; }
+.dn-stagger > :nth-child(12) { --n: 11; }
+.dn-stagger > :nth-child(13) { --n: 12; }
+.dn-stagger > :nth-child(14) { --n: 13; }
+
+/* A marker that slides between tabs and menu items. */
+.dn-tabs { position: relative; isolation: isolate; }
+.dn-tabs > [role="tab"], .dn-tabs > [role="radio"], .dn-tabs > button { position: relative; z-index: 1; }
+.dn-tabs > [role="tab"][aria-selected="true"] { background: transparent; border-color: transparent; }
+.dn-pill { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0;
+  transition: transform 0.55s var(--ease-out-expo), width 0.55s var(--ease-out-expo), height 0.55s var(--ease-out-expo), opacity 0.3s; }
+.dn-pill-pill { border-radius: 999px; background: var(--color-cream); box-shadow: 0 6px 24px -8px rgb(226 189 134 / 0.5); }
+.dn-pill-line { background: var(--color-gold); border-radius: 2px; }
+.dn-tabs-square .dn-pill-pill { border-radius: 16px; }
+.dn-pill-rail { border-radius: 16px; background: rgb(246 234 222 / 0.07); border: 1px solid var(--color-line);
+  box-shadow: inset 2px 0 0 var(--color-gold); }
+.dn-rail > [aria-current="page"] { background: transparent; border-color: transparent; box-shadow: none; }
+
+/* Dialogs rise out of a soft blur. */
+@keyframes dn-pop { from { opacity: 0; transform: translateY(18px) scale(0.97); filter: blur(4px); } }
+.dn-backdrop { animation: dn-fade 0.4s ease both; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.dn-dialog { animation: dn-pop 0.6s var(--ease-out-expo) both; }
+
+/* Cards lift and catch the light under the pointer. */
+.dn-lift { transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo), border-color 0.4s; }
+.dn-lift:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(246 234 222 / 0.12); }
+.dn-lift:active:not(:disabled) { transform: translateY(-1px) scale(0.99); }
+.dn-spot { --mx: 50%; --my: 50%; }
+.dn-spot::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; opacity: 0;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgb(226 189 134 / 0.12), transparent 60%); transition: opacity 0.4s; }
+.dn-spot:hover::after { opacity: 1; }
+
+/* Bars grow from their base. */
+@keyframes dn-grow-y { from { transform: scaleY(0); } }
+@keyframes dn-grow-x { from { transform: scaleX(0); } }
+.dn-grow-y { transform-origin: 50% 100%; animation: dn-grow-y 0.9s var(--ease-out-expo) both; animation-delay: calc(var(--n, 0) * 30ms); }
+.dn-grow-x { transform-origin: 0 50%; animation: dn-grow-x 1s var(--ease-out-expo) both; animation-delay: calc(var(--n, 0) * 50ms); }
+
+/* A ticket or row that is done leaves with a short lift and fade. */
+.dn-leave { opacity: 0 !important; transform: translateY(-10px) scale(0.96); filter: blur(4px);
+  transition: opacity 0.32s ease, transform 0.32s var(--ease-out-expo), filter 0.32s; }
+
+/* Loading shimmer. */
+@keyframes dn-shimmer { to { background-position: -200% 0; } }
+.dn-skel { background: linear-gradient(90deg, rgb(246 234 222 / 0.04) 25%, rgb(246 234 222 / 0.09) 50%, rgb(246 234 222 / 0.04) 75%);
+  background-size: 200% 100%; animation: dn-shimmer 1.6s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .dn-screen, .dn-stagger > *, .dn-backdrop, .dn-dialog, .dn-grow-y, .dn-grow-x, .dn-skel { animation: none; }
+  .dn-pill, .dn-lift, .dn-leave { transition: none; }
+  .dn-lift:hover:not(:disabled) { transform: none; }
   .dn-rise, .dn-fade-in, .dn-ready { animation: none; }
   .dn-reveal, .dn-split .dn-char { opacity: 1; transform: none; filter: none; transition: none; }
 }
