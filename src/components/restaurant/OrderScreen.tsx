@@ -149,7 +149,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
               {categoryTabs.pill}
               {[{ id: 'all', name: 'All' }, ...(menu ?? [])].map((c) => (
                 <button key={c.id} type="button" role="tab" aria-selected={category === c.id} onClick={() => setCategory(c.id)}
-                  className={`min-h-11 flex-none cursor-pointer whitespace-nowrap rounded-full border px-5 text-[13px] font-medium transition-colors duration-500 ${category === c.id ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{c.name}</button>
+                  className={`chip flex-none whitespace-nowrap ${category === c.id ? 'chip-on' : ''}`}>{c.name}</button>
               ))}
             </div>
             {menu && items.length === 0 && <p className="text-muted">{menu.length ? 'No dishes match.' : 'The menu is empty. Owners and managers add dishes in Setup.'}</p>}

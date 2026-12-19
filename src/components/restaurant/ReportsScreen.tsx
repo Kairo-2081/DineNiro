@@ -121,7 +121,7 @@ export function ReportsScreen() {
             {rangeTabs.pill}
             {RANGES.map((r) => (
               <button key={r.key} type="button" role="tab" aria-selected={key === r.key} onClick={() => setKey(r.key)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${key === r.key ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{r.label}</button>
+                className={`chip ${key === r.key ? 'chip-on' : ''}`}>{r.label}</button>
             ))}
           </div>
           <button type="button" className="btn" disabled={!report} onClick={exportCsv}>Export CSV</button>

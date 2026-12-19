@@ -56,7 +56,7 @@ function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onCha
         {kindTabs.pill}
         {(['delivery', 'count', 'waste'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
-            className={`min-h-11 cursor-pointer rounded-full border text-[13px] font-medium transition-colors duration-500 ${kind === k ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-cream'}`}>
+            className={`chip ${kind === k ? 'chip-on' : ''}`}>
             {k === 'delivery' ? 'Delivery' : k === 'count' ? 'Count' : 'Waste'}
           </button>
         ))}
@@ -232,7 +232,7 @@ export function StockScreen() {
             {viewTabs.pill}
             {(['ingredients', 'recipes'] as const).map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium capitalize transition-colors duration-500 ${tab === t ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{t}</button>
+                className={`chip capitalize ${tab === t ? 'chip-on' : ''}`}>{t}</button>
             ))}
           </div>
         </ScreenHeader>
@@ -256,7 +256,7 @@ export function StockScreen() {
                 {filterTabs.pill}
                 {[['all', `All (${list.length})`], ['low', `Below par (${low.length})`], ...categories.map((c) => [c, c])].map(([k, label]) => (
                   <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
-                    className={`min-h-10 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${filter === k ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{label}</button>
+                    className={`chip ${filter === k ? 'chip-on' : ''}`}>{label}</button>
                 ))}
               </div>
               {can.supervise(role) && <button type="button" className="btn" onClick={() => setEditing('new')}>Add ingredient</button>}

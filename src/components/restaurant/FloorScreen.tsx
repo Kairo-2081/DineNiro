@@ -129,7 +129,7 @@ export function FloorScreen() {
                 {sectionTabs.pill}
                 {sections.map((s) => (
                   <button key={s} type="button" role="tab" aria-selected={s === activeSection} onClick={() => setSection(s)}
-                    className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium transition-colors duration-500 ${s === activeSection ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{s}</button>
+                    className={`chip ${s === activeSection ? 'chip-on' : ''}`}>{s}</button>
                 ))}
               </div>
               <div className="flex flex-wrap gap-3.5 text-xs text-muted">

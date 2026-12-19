@@ -102,7 +102,7 @@ export function KitchenScreen() {
             {stationTabs.pill}
             {(['all', ...STATIONS] as const).map((s) => (
               <button key={s} type="button" role="tab" aria-selected={station === s} onClick={() => setStation(s)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${station === s ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>
+                className={`chip ${station === s ? 'chip-on' : ''}`}>
                 {s === 'all' ? 'All stations' : STATION_LABELS[s]}
               </button>
             ))}
