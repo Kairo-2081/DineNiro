@@ -1,4 +1,5 @@
 import React from 'react';
+import { currentLang } from './i18n';
 
 /** ৳1,501.50 for amounts with paisa, ৳1,500 for whole taka. Uses the South Asian grouping (1,00,000). */
 export function taka(amount: number) {
@@ -12,7 +13,14 @@ export function minutesSince(iso: string | null, now = Date.now()) {
 }
 
 export function clockTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const locale = currentLang() === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB';
+  return new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+/** Thursday 19 December, with Bangla day and month names when Bangla is on. */
+export function longDate(date: Date) {
+  const locale = currentLang() === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB';
+  return date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /**

@@ -2,8 +2,8 @@
 
 /* DineNiro: deep wine ground, champagne brass, Fraunces display over Geist, Geist Mono for figures. */
 @theme {
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Noto Serif Bengali", Georgia, serif;
+  --font-sans: "Geist", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-ink: #140a0c;
@@ -145,6 +145,32 @@
   .btn-gold:hover:not(:disabled)::before {
     opacity: 1;
   }
+  /* The বাংলা / English switch: a quiet pill, written in the language it switches to. */
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: transparent;
+    color: var(--color-cream);
+    font: 500 14px/1 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.3s var(--ease-out-expo), border-color 0.3s var(--ease-out-expo);
+  }
+  .lang-switch:hover {
+    background: rgb(246 234 222 / 0.06);
+    border-color: rgb(226 189 134 / 0.45);
+  }
+  .lang-switch-rail {
+    min-height: 44px;
+    width: 68px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
   /* The smaller button for rows and cards; still a full touch target. */
   .btn-sm {
     min-height: 44px;
@@ -260,6 +286,14 @@
     background: linear-gradient(90deg, transparent, var(--color-line) 20%, var(--color-line) 80%, transparent);
   }
 }
+
+/* Bangla script needs room above and below for its vowel signs, and no tight tracking. */
+:lang(bn) .t-page, :lang(bn) .t-title, :lang(bn) .t-section, :lang(bn) .t-tile, :lang(bn) .t-item,
+:lang(bn) .font-display, :lang(bn) h1, :lang(bn) h2, :lang(bn) h3 {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+:lang(bn) .eyebrow, :lang(bn) .field { line-height: 1.45; }
 
 @keyframes dn-sheen { to { background-position: -200% 0; } }
 

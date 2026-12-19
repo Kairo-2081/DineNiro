@@ -3,6 +3,7 @@ import { Landing } from './components/Landing';
 import { AdminConsole } from './components/admin/AdminConsole';
 import { RestaurantWorkspace } from './components/restaurant/RestaurantWorkspace';
 import { BrandSeal } from './components/brand';
+import { LangProvider } from './lib/i18n';
 
 function Screens() {
   const { session, isLoading } = useAuth();
@@ -21,8 +22,10 @@ function Screens() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Screens />
-    </AuthProvider>
+    <LangProvider>
+      <AuthProvider>
+        <Screens />
+      </AuthProvider>
+    </LangProvider>
   );
 }

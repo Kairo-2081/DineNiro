@@ -2,6 +2,7 @@ import React from 'react';
 import { BrandLockup } from './brand';
 import { LiveBackground } from './motion';
 import type { RestaurantStatus, StaffRole } from '../types';
+import { currentLang, LangSwitch, useT } from '../lib/i18n';
 
 export function TopBar({ children }: { children?: React.ReactNode }) {
   return (
@@ -9,6 +10,7 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
       <div className="mx-auto flex min-h-[68px] max-w-[1320px] flex-wrap items-center gap-x-6 gap-y-3 px-6 py-3 sm:px-8">
         <BrandLockup />
         {children}
+        <LangSwitch className="ml-auto" />
       </div>
     </header>
   );
@@ -36,9 +38,10 @@ const STATUS_STYLES: Record<RestaurantStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: RestaurantStatus }) {
+  const t = useT();
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-1.5 text-xs font-medium capitalize ${STATUS_STYLES[status]}`}>
-      {status}
+      {t(status)}
     </span>
   );
 }
@@ -66,9 +69,11 @@ export function Glyph({ name, className = 'h-4 w-4' }: { name: keyof typeof GLYP
   );
 }
 
+/** Shows an error. Messages from the server are in English and are translated here when Bangla has them. */
 export function ErrorNote({ message }: { message: string | null }) {
+  const t = useT();
   if (!message) return null;
-  return <p role="alert" className="m-0 rounded-xl border border-ember/40 bg-danger-bg px-3.5 py-2.5 text-sm text-danger">{message}</p>;
+  return <p role="alert" className="m-0 rounded-xl border border-ember/40 bg-danger-bg px-3.5 py-2.5 text-sm text-danger">{t(message)}</p>;
 }
 
 export function Initials({ name }: { name: string }) {
@@ -80,6 +85,8 @@ export function Initials({ name }: { name: string }) {
   );
 }
 
+/** 12 Dec, 7:40 pm; in Bangla the month name is Bangla and the digits stay Latin, as on receipts. */
 export function formatDate(iso: string) {
-  return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const locale = currentLang() === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB';
+  return new Date(iso).toLocaleString(locale, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
