@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import type { Restaurant, RestaurantMembership } from '../../types';
 import { ErrorNote, HeroBand, ROLE_LABELS, StatusBadge, TopBar } from '../ui';
 import { BrandSeal } from '../brand';
+import { useSpotlight } from '../motion';
 import { BillsScreen } from './BillsScreen';
 import { BookingsScreen } from './BookingsScreen';
 import { FloorScreen } from './FloorScreen';
@@ -40,10 +41,9 @@ function RestaurantDetails({ restaurant }: { restaurant: Restaurant }) {
     ['VAT BIN', restaurant.vatBin || 'Not provided'],
   ];
   return (
-    <aside className="relative isolate flex flex-col gap-3 overflow-hidden rounded-sm bg-raised px-6 py-7" aria-label="Restaurant details">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] border border-line" />
+    <aside className="panel relative isolate flex flex-col gap-3 overflow-hidden px-6 py-7" aria-label="Restaurant details">
       <span className="eyebrow">Details</span>
-      <dl className="m-0 flex flex-col">
+      <dl className="dn-stagger m-0 flex flex-col">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 border-b border-gold-hair py-2.5 text-sm">
             <dt className="text-muted">{label}</dt>
@@ -89,6 +89,7 @@ function ServiceShell({ membership, restaurant, setRestaurant, switchRestaurant 
   membership: RestaurantMembership; restaurant: Restaurant; setRestaurant: (r: Restaurant) => void; switchRestaurant: (id: string) => void;
 }) {
   const { session } = useAuth();
+  useSpotlight();
   const [screen, setScreen] = React.useState<Screen>(() => homeScreen(membership.role));
   const calls = React.useMemo(() => api.at(membership.restaurantId), [membership.restaurantId]);
   const go = React.useCallback((next: Screen) => {
@@ -109,7 +110,8 @@ function ServiceShell({ membership, restaurant, setRestaurant, switchRestaurant 
     <WorkspaceContext.Provider value={value}>
       <div className="flex min-h-screen">
         <Rail />
-        <div className="flex min-w-0 flex-1"><CurrentScreen screen={screen} /></div>
+        {/* Keyed by screen so each one eases in when you move to it. */}
+        <div key={screen.name === 'order' ? `order-${screen.orderId}` : screen.name} className="dn-screen flex min-w-0 flex-1"><CurrentScreen screen={screen} /></div>
       </div>
     </WorkspaceContext.Provider>
   );
@@ -132,7 +134,7 @@ function StatusPage({ membership, restaurant, error }: { membership: RestaurantM
         <ErrorNote message={error} />
         <div className="flex flex-wrap items-start gap-6">
           {statusCopy && (
-            <section className="panel flex min-w-0 flex-[999_1_620px] flex-col gap-3 p-7" role="status">
+            <section className="panel dn-rise flex min-w-0 flex-[999_1_620px] flex-col gap-3 p-7" role="status">
               <h2 className="m-0 font-display text-3xl font-light">{statusCopy.title}</h2>
               {membership.statusReason && <p className="m-0 font-medium text-danger">Reason: {membership.statusReason}</p>}
               <p className="m-0 text-muted">{statusCopy.body}</p>

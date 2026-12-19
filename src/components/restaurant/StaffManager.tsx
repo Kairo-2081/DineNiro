@@ -2,6 +2,7 @@ import React from 'react';
 import { api } from '../../lib/api';
 import { MANAGER_ASSIGNABLE_ROLES, STAFF_ROLES, type StaffMember, type StaffRole } from '../../types';
 import { ErrorNote, Initials, ROLE_LABELS } from '../ui';
+import { Skeleton } from '../motion';
 
 interface Props {
   restaurantId: string;
@@ -117,7 +118,7 @@ export function StaffManager({ restaurantId, myRole, myUserId }: Props) {
       {notice && <p role="status" className="m-0 rounded-[3px] bg-ok-bg px-3.5 py-2.5 text-sm text-ok">{notice}</p>}
 
       {adding && (
-        <form onSubmit={add} className="grid gap-4 rounded-md border border-gold-line bg-surface-2 p-5 sm:grid-cols-2">
+        <form onSubmit={add} className="dn-rise grid gap-4 rounded-2xl border border-gold-line bg-surface-2 p-5 sm:grid-cols-2">
           <label className="field">Name<input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <label className="field">Email<input className="input" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
           <label className="field">Phone <span className="text-faint">(optional)</span><input className="input" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
@@ -137,13 +138,13 @@ export function StaffManager({ restaurantId, myRole, myUserId }: Props) {
         </form>
       )}
 
-      {staff === null ? <p className="m-0 text-muted">Loading…</p> : (
+      {staff === null ? <Skeleton rows={3} /> : (
         <>
-          <ul className="m-0 list-none p-0">{active.map(row)}</ul>
+          <ul className="dn-stagger m-0 list-none p-0">{active.map(row)}</ul>
           {inactive.length > 0 && (
             <div className="flex flex-col gap-1">
               <span className="eyebrow pt-2">Paused</span>
-              <ul className="m-0 list-none p-0">{inactive.map(row)}</ul>
+              <ul className="dn-stagger m-0 list-none p-0">{inactive.map(row)}</ul>
             </div>
           )}
         </>

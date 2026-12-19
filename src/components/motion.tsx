@@ -282,3 +282,88 @@ export function LiveBackground({ kind, className = '' }: { kind: BackgroundKind;
     </div>
   );
 }
+
+/* ---------- In-app motion: the same calm as the sign-in page, sized for working screens ---------- */
+
+/**
+ * A soft marker that slides to the selected tab (or the current menu item) instead of jumping.
+ * Put `pill` first inside the container and pass the selected value so it moves when that changes.
+ */
+export function useTabPill(selected: unknown, variant: 'pill' | 'line' | 'rail' = 'pill', selector = '[aria-selected="true"]') {
+  const ref = React.useRef<HTMLElement | null>(null);
+  const pillRef = React.useRef<HTMLSpanElement>(null);
+  const place = React.useCallback(() => {
+    const box = ref.current, pill = pillRef.current;
+    const target = box?.querySelector<HTMLElement>(selector);
+    if (!box || !pill) return;
+    if (!target) { pill.style.opacity = '0'; return; }
+    pill.style.opacity = '1';
+    pill.style.width = `${target.offsetWidth}px`;
+    pill.style.height = variant === 'line' ? '2px' : `${target.offsetHeight}px`;
+    const y = variant === 'line' ? target.offsetTop + target.offsetHeight - 2 : target.offsetTop;
+    pill.style.transform = `translate(${target.offsetLeft}px, ${y}px)`;
+  }, [selector, variant]);
+  React.useLayoutEffect(place, [place, selected]);
+  React.useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() => place());
+    observer.observe(box);
+    void document.fonts?.ready.then(() => place());
+    return () => observer.disconnect();
+  }, [place]);
+  const pill = <span ref={pillRef} aria-hidden="true" className={`dn-pill dn-pill-${variant}`} />;
+  return { ref: ref as React.RefObject<never>, pill };
+}
+
+/** A number that counts to its new value instead of jumping. */
+export function CountUp({ value, format = (n) => Math.round(n).toLocaleString('en-IN') }: { value: number; format?: (n: number) => string }) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = React.useState(reduced ? value : 0);
+  const from = React.useRef(reduced ? value : 0);
+  React.useEffect(() => {
+    if (reduced) { setShown(value); from.current = value; return; }
+    const start = performance.now(), a = from.current, b = value, duration = 900;
+    let frame = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - start) / duration);
+      const v = k >= 1 ? b : a + (b - a) * (1 - Math.pow(1 - k, 4));
+      setShown(v);
+      from.current = v;
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value, reduced]);
+  return <span className="tabular-nums">{format(shown)}</span>;
+}
+
+/** Shimmering placeholder rows while a screen loads, in place of "Loading…". */
+export function Skeleton({ rows = 3, className = '' }: { rows?: number; className?: string }) {
+  return (
+    <div role="status" aria-label="Loading" className={`flex flex-col gap-3 ${className}`}>
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="dn-skel h-14 rounded-2xl" style={{ width: `${100 - (i % 3) * 12}%` }} />)}
+    </div>
+  );
+}
+
+/** Lets `.dn-spot` cards catch a soft light at the pointer. Call once near the top of the app. */
+export function useSpotlight() {
+  React.useEffect(() => {
+    const move = (e: PointerEvent) => {
+      const card = (e.target as Element | null)?.closest?.('.dn-spot') as HTMLElement | null;
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => window.removeEventListener('pointermove', move);
+  }, []);
+}
+
+/** Waits for a leaving animation, or not at all when motion is reduced. */
+export function afterLeave(ms = 320) {
+  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return new Promise<void>((resolve) => setTimeout(resolve, reduced ? 0 : ms));
+}

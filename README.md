@@ -9,12 +9,12 @@
 Restaurant operations for Bangladesh: one workspace for the owner, the floor,
 the kitchen and the till, with every restaurant approved before it goes live.
 
-![TypeScript](https://img.shields.io/badge/TypeScript-React%2019%20%2B%20Express-0b0705?style=flat-square&logo=typescript&logoColor=d8b37c)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B%20·%20raw%20SQL-0b0705?style=flat-square&logo=postgresql&logoColor=d8b37c)
-![Tests](https://img.shields.io/badge/tests-38%20against%20real%20Postgres-0b0705?style=flat-square&logo=nodedotjs&logoColor=d8b37c)
-![Payments](https://img.shields.io/badge/payments-cash%20·%20card%20·%20bKash%20·%20Nagad-0b0705?style=flat-square)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-0b0705?style=flat-square&logo=apache&logoColor=d8b37c)](./LICENSE)
-![Hosting](https://img.shields.io/badge/hosted-Render%20+%20Neon%20·%20Singapore-0b0705?style=flat-square&logo=render&logoColor=d8b37c)
+![TypeScript](https://img.shields.io/badge/TypeScript-React%2019%20%2B%20Express-140a0c?style=flat-square&logo=typescript&logoColor=e2bd86)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15%2B%20·%20raw%20SQL-140a0c?style=flat-square&logo=postgresql&logoColor=e2bd86)
+![Tests](https://img.shields.io/badge/tests-38%20against%20real%20Postgres-140a0c?style=flat-square&logo=nodedotjs&logoColor=e2bd86)
+![Payments](https://img.shields.io/badge/payments-cash%20·%20card%20·%20bKash%20·%20Nagad-140a0c?style=flat-square)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-140a0c?style=flat-square&logo=apache&logoColor=e2bd86)](./LICENSE)
+![Hosting](https://img.shields.io/badge/hosted-Render%20+%20Neon%20·%20Singapore-140a0c?style=flat-square&logo=render&logoColor=e2bd86)
 
 [Live app](https://dineniro-xhdy.onrender.com) ·
 [Watch a dinner service](./.github/assets/readme/service-tour.webm) ·
@@ -33,7 +33,7 @@ the kitchen and the till, with every restaurant approved before it goes live.
 [Product tour](#product-tour) · [How a table moves](#how-a-table-moves) ·
 [The bill](#the-bill-and-the-money) · [Data model](#data-model) ·
 [Performance](#performance) · [Quality](#quality-and-safety) ·
-[Engineering](#engineering) · [Brand](#the-brand) ·
+[Engineering](#engineering) · [The look](#the-look) · [Brand](#the-brand) ·
 [Get started](#get-started) · [Status](#project-status-and-next-steps)
 
 </div>
@@ -55,6 +55,7 @@ by the screens.
 | **Local payments** | Cash with change, card, bKash and Nagad, split as many ways as the table wants. VAT and service charge at each restaurant's own rates. |
 | **Trust built in** | A platform admin approves every restaurant before it can trade; every approval, rejection and suspension is audited with a reason. |
 | **Data** | 19 PostgreSQL tables, 37 foreign keys, 30 check constraints and an exclusion constraint. The API's queries go through 67 `dineniro_*` database functions. |
+| **Calm by design** | One wine ground, one champagne accent and a colour for each state that needs a hand. Motion is slow and purposeful, and stands still for anyone who turns it down. |
 | **Verified** | 9 API route modules and 38 tests that run the real server against a real PostgreSQL database, including a whole dinner service. |
 
 ## Who does what
@@ -109,6 +110,10 @@ called *Spice Route*, have it approved, build its menu and team, and run a
 service, plus a few days of invented bills so the reports have a shape. Names,
 dishes and amounts are made up; nothing comes from a real restaurant.
 
+> These captures were taken before the December 2026 redesign. The screens and
+> the flow are the same, but colours, type and motion have changed: see
+> [The look](#the-look).
+
 [**Watch a 31-second dinner service**](./.github/assets/readme/service-tour.webm)
 (WebM, 1280 × 720): the owner signs in, seats Table 2, orders, sends to the
 kitchen, cooks it through, serves it, prints the bill, takes cash, and the
@@ -122,17 +127,17 @@ evening's report updates.
 <tr>
 <td width="50%" valign="top">
 <img src="./.github/assets/readme/app-sign-in.jpg" alt="Sign-in page with the DineNiro seal, the headline and the staff sign-in form" width="100%" />
-<p><b>Sign in or apply.</b> Staff sign in with a username or email; restaurants apply from the same page.</p>
+<p><b>Sign in or apply.</b> Staff sign in with a username or email on a candlelit page; restaurants apply from the same page.</p>
 </td>
 <td width="50%" valign="top">
 <img src="./.github/assets/readme/app-floor.jpg" alt="Floor plan with tables coloured by status and a seated table's details on the right" width="100%" />
-<p><b>Read the room.</b> Every table coloured by what is happening at it: free, reserved, seated, cooking, food ready, served or bill printed.</p>
+<p><b>Read the room.</b> Every table tinted by what is happening at it: free, reserved, seated, cooking, food ready, served or bill printed. Tiles fade from one state to the next, and a ready table glows.</p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <img src="./.github/assets/readme/app-kitchen-moving.jpg" alt="Kitchen display with tickets in New, Cooking and Ready to serve columns" width="100%" />
-<p><b>Cook to the ticket.</b> The kitchen display moves each ticket from New to Cooking to Ready, with timers.</p>
+<p><b>Cook to the ticket.</b> The kitchen display moves each ticket from New to Cooking to Ready. Its timer and top edge warm from sage to brass to coral as it waits.</p>
 </td>
 <td width="50%" valign="top">
 <img src="./.github/assets/readme/app-reports-today.jpg" alt="Reports with net sales, covers, average check, sales by hour, payment mix, top dishes and staff" width="100%" />
@@ -501,6 +506,7 @@ What this does not prove, and what is still open before a restaurant relies on i
 | Layer | Technology |
 | --- | --- |
 | Web app | React 19, Vite, TypeScript, Tailwind CSS 4 |
+| Look and motion | Fraunces, Geist and Geist Mono; CSS transitions on one curve; WebGL shaders for the moving backgrounds; no animation library |
 | API | Node.js, Express, TypeScript |
 | Database | PostgreSQL 15 or later, with `btree_gist`; raw SQL through `pg` |
 | Authentication | App-issued JWT in an HttpOnly cookie; database-backed revocation; bcrypt |
@@ -556,6 +562,26 @@ flowchart LR
 
 The health check answers only when the app can reach its database, and Render
 uses it to decide whether a deploy succeeded.
+
+## The look
+
+DineNiro is used through a whole dinner service, often on a tablet held at arm's
+length, so the interface is built to be glanced at rather than read.
+
+| Part | What it does |
+| --- | --- |
+| **Colour** | A deep wine ground (`#140A0C`) with one champagne accent (`#E2BD86`). Ember, sage and sky mark the states that need a hand: cooking or late, ready, and bill printed. Every colour is a theme token in [`src/index.css`](./src/index.css), not a hex value in a component. |
+| **Type** | Fraunces at a light weight for headings, Geist for everything people read, Geist Mono for counts, times and money so the digits line up. |
+| **Buttons and panels** | Round, in sentence case, with soft 16 px corners on panels and a brass focus ring on fields. |
+| **Floor** | Tables are tinted by state on a fine dot grid and fade between states over 0.7 s. A table whose food is ready glows softly instead of blinking. |
+| **Kitchen** | Each ticket's timer and top edge go from sage to brass at 10 minutes and to coral after 15, when the ticket lifts with a coral shadow. |
+| **Motion** | One easing curve (expo out), transform and opacity only. On the sign-in page headlines settle out of a blur letter by letter and the apply button leans toward the pointer. Inside the app each screen eases in, a marker slides between tabs and side-menu items, lists arrive one item after another, numbers count to new values, report bars grow from their base, dialogs rise out of a blur and a bumped kitchen ticket lifts away. |
+| **Moving backgrounds** | Drawn live by the graphics card: candlelight behind the sign-in page and gold silk behind owner and admin headings, with steam and embers ready for other pages. They follow the pointer a little, stop drawing when off screen and fall back to a still glow without WebGL. |
+| **Reduced motion** | With the system's reduce-motion setting on, every animation and background stands still. |
+
+The pieces live in [`src/components/motion.tsx`](./src/components/motion.tsx):
+`LiveBackground`, `SplitText`, `Reveal`, `useMagnetic`, `useTabPill`, `CountUp`,
+`Skeleton` and `useSpotlight`.
 
 ## The brand
 
@@ -726,6 +752,7 @@ Service routes, under `/api/restaurants/:restaurantId` for approved restaurants:
 ```text
 src/
   components/         React UI: Landing, ApplyForm, brand.tsx (the logo),
+                      motion.tsx (moving backgrounds and motion helpers),
                       restaurant/ (floor, order, kitchen, bills, bookings, stock,
                       reports, setup, team) and admin/ (approvals)
   contexts/           the signed-in session
@@ -746,8 +773,9 @@ LICENSE, NOTICE       Apache License 2.0 and the trademark note
 
 - **Faster first load:** compress responses in the app (gzip or Brotli). It is the
   likely main reason the signed-in floor misses the 3-second target.
-- **Continuous integration:** run the type check and the 38 tests on every pull
-  request, against a disposable PostgreSQL.
+- **New screenshots:** retake the product tour and the dinner-service recording
+  in the new look.
+- **App icons:** move the favicon and home-screen icons to the new wine ink.
 - **Automatic deploys:** give Render's GitHub app access to the repository.
 - **Real-world checks:** a service on real tablets and a real thermal printer, an
   accessibility pass, and a restore drill from a Neon backup.

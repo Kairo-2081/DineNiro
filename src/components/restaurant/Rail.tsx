@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { BrandMark } from '../brand';
+import { useTabPill } from '../motion';
 import { SCREENS_FOR_ROLE, useWorkspace, type Screen, type ScreenName } from './workspace';
 
 const ICONS: Record<ScreenName, React.ReactNode> = {
@@ -30,19 +31,21 @@ export function Rail() {
   const { role, screen, go, session } = useWorkspace();
   const { logout } = useAuth();
   const current = screen.name === 'order' ? 'floor' : screen.name;
+  const marker = useTabPill(current, 'rail', '[aria-current="page"]');
   const initials = session.account.name.split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
 
   return (
-    <nav aria-label="Main" className="sticky top-0 flex h-screen w-[76px] flex-none flex-col items-center gap-1.5 overflow-y-auto border-r border-gold-hair bg-ink-deep px-1 py-5 sm:w-[88px]">
+    <nav ref={marker.ref} aria-label="Main" className="dn-tabs dn-rail sticky top-0 flex h-screen w-[76px] flex-none flex-col items-center gap-1.5 overflow-y-auto border-r border-gold-hair bg-ink-deep px-1 py-5 sm:w-[88px]">
       <div className="mb-3 flex h-[60px] w-[60px] items-center justify-center">
         <BrandMark size={52} title="DineNiro" />
       </div>
+      {marker.pill}
       {SCREENS_FOR_ROLE[role].map((name) => {
         const active = current === name;
         return (
           <button key={name} type="button" onClick={() => go({ name } as Screen)} aria-current={active ? 'page' : undefined}
             className={`flex h-16 w-[68px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border text-[11px] font-medium transition-[background-color,color,border-color] duration-300 ease-out-expo sm:w-[72px] ${active
-              ? 'border-line bg-cream/[0.07] text-cream shadow-[inset_2px_0_0_var(--color-gold)]'
+              ? 'border-transparent bg-transparent text-cream'
               : 'border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-cream'}`}>
             <Icon name={name} />
             {LABELS[name]}
@@ -76,7 +79,7 @@ export function ScreenHeader({ title, children, back }: { title: React.ReactNode
         ) : (
           <span className="eyebrow">{membership.restaurantName}</span>
         )}
-        <h1 className="dn-rise m-0 flex items-center gap-3 font-display text-[44px] font-light leading-none">{title}</h1>
+        <h1 className="m-0 flex items-center gap-3 font-display text-[44px] font-light leading-none">{title}</h1>
       </div>
       {children}
     </div>

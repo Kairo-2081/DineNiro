@@ -93,9 +93,9 @@ function TablesSetup() {
         </label>
         <button type="submit" className="btn btn-gold min-h-[46px]" disabled={busy}>Add table</button>
       </form>
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5 p-0">
+      <ul className="dn-stagger m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5 p-0">
         {tables?.map((t) => (
-          <li key={t.id} className={`flex items-center gap-3 rounded-md border border-gold-line bg-surface-2 px-3.5 py-2.5 ${t.active ? '' : 'opacity-55'}`}>
+          <li key={t.id} className={`dn-lift flex items-center gap-3 rounded-2xl border border-gold-line bg-surface-2 px-3.5 py-2.5 transition-opacity duration-500 ${t.active ? '' : 'opacity-55'}`}>
             <span className="font-display text-2xl font-light">{t.label}</span>
             <span className="flex-1 text-xs text-muted">{t.seats} seats · {t.section}{t.active ? '' : ' · hidden'}</span>
             <button type="button" className="min-h-11 cursor-pointer border-0 bg-transparent text-xs font-semibold text-gold" onClick={() => update(t, { active: !t.active })}>
@@ -137,7 +137,7 @@ function DishForm({ categories, item, categoryId, onDone }: { categories: MenuCa
     });
   };
   return (
-    <form onSubmit={save} className="grid gap-3 rounded-md border border-gold-line bg-surface-2 p-4 sm:grid-cols-2">
+    <form onSubmit={save} className="dn-rise grid gap-3 rounded-2xl border border-gold-line bg-surface-2 p-4 sm:grid-cols-2">
       <ErrorNote message={error} />
       <label className="field">Dish<input className="input" required maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
       <label className="field">Price (৳)<input className="input" inputMode="decimal" required value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></label>
@@ -194,17 +194,17 @@ function MenuSetup() {
               <button type="button" className="min-h-11 cursor-pointer border-0 bg-transparent text-xs font-semibold text-gold" onClick={() => setEditing({ categoryId: category.id })}>+ Add dish</button>
             </span>
           </div>
-          {editing?.categoryId === category.id && !editing.item && <DishForm categories={menu} categoryId={category.id} onDone={() => { setEditing(null); void refresh(); }} />}
-          <ul className="m-0 list-none p-0">
+          {editing?.categoryId === category.id && !editing.item && <div className="dn-rise"><DishForm categories={menu} categoryId={category.id} onDone={() => { setEditing(null); void refresh(); }} /></div>}
+          <ul className="dn-stagger m-0 list-none p-0">
             {category.items.map((item) => editing?.item?.id === item.id ? (
-              <li key={item.id}><DishForm categories={menu} item={item} categoryId={category.id} onDone={() => { setEditing(null); void refresh(); }} /></li>
+              <li key={item.id} className="dn-rise"><DishForm categories={menu} item={item} categoryId={category.id} onDone={() => { setEditing(null); void refresh(); }} /></li>
             ) : (
-              <li key={item.id} className={`flex flex-wrap items-center gap-3 border-b border-gold-hair py-2.5 ${item.available ? '' : 'opacity-60'}`}>
+              <li key={item.id} className={`flex flex-wrap items-center gap-3 border-b border-gold-hair py-2.5 transition-opacity duration-500 ${item.available ? '' : 'opacity-60'}`}>
                 <span className="flex min-w-[200px] flex-1 flex-col gap-0.5">
                   <span className="font-medium">{item.name} <span className="text-xs text-faint">· {STATION_LABELS[item.station]}</span></span>
                   {item.options.length > 0 && <span className="text-xs text-gold">{formatOptions(item)}</span>}
                 </span>
-                <span className="w-24 text-right font-semibold">{taka(item.price)}</span>
+                <span className="w-24 text-right font-mono">{taka(item.price)}</span>
                 <button type="button" className={`btn min-h-10 px-3 text-[11px] ${item.available ? '' : 'btn-gold'}`}
                   onClick={() => void run(async () => {
                     await calls.saveMenuItem({ ...item, options: item.options.map((o) => ({ name: o.name, priceDelta: o.priceDelta })), available: !item.available });
