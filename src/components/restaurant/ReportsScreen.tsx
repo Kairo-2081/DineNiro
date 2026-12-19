@@ -5,6 +5,7 @@ import { ErrorNote } from '../ui';
 import { CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { useWorkspace } from './workspace';
+import { currentLang, translate, useT } from '../../lib/i18n';
 
 type RangeKey = 'today' | 'yesterday' | '7d' | '30d';
 const RANGES: { key: RangeKey; label: string }[] = [
@@ -27,12 +28,12 @@ function rangeFor(key: RangeKey) {
 }
 
 function change(now: number, before: number) {
-  if (!before) return now ? { text: 'new', tone: 'text-muted' } : { text: '—', tone: 'text-muted' };
+  if (!before) return now ? { text: translate('new'), tone: 'text-muted' } : { text: '—', tone: 'text-muted' };
   const pct = Math.round(((now - before) / before) * 100);
   const tone = pct > 0 ? 'text-ok' : pct < 0 ? 'text-danger' : 'text-muted';
   // Against a nearly empty period, a percentage like +5783% says nothing useful.
-  if (pct >= 900) return { text: `over ${Math.floor(now / before)}× previous`, tone };
-  return { text: `${pct > 0 ? '+' : ''}${pct}% vs previous`, tone };
+  if (pct >= 900) return { text: translate('over {n}× previous', { n: Math.floor(now / before) }), tone };
+  return { text: translate('{pct}% vs previous', { pct: `${pct > 0 ? '+' : ''}${pct}` }), tone };
 }
 
 function Kpi({ label, money = false, now, before }: { label: string; money?: boolean; now: number; before: number }) {
@@ -55,9 +56,10 @@ function bucketLabel(stamp: string, bucket: 'hour' | 'day') {
     return `${((h + 11) % 12) + 1}${h < 12 ? 'a' : 'p'}`;
   }
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return new Date(y, m - 1, d).toLocaleDateString(currentLang() === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' });
 }
 
+/** The export stays in English for the accounts, whichever language is on screen. */
 function toCsv(report: SalesReport, rangeLabel: string, restaurantName: string) {
   const s = report.summary;
   const rows: (string | number)[][] = [
@@ -87,6 +89,7 @@ function MoneyRow({ label, value, strong = false, note }: { label: string; value
 }
 
 export function ReportsScreen() {
+  const t = useT();
   const { calls, restaurant } = useWorkspace();
   const [key, setKey] = React.useState<RangeKey>('today');
   const range = React.useMemo(() => rangeFor(key), [key]);
@@ -115,43 +118,43 @@ export function ReportsScreen() {
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 px-6 py-6 sm:px-8">
-      <ScreenHeader title={<>Reports</>}>
+      <ScreenHeader title={<>{t('Reports')}</>}>
         <div className="flex flex-wrap items-center gap-2">
-          <div ref={rangeTabs.ref} role="tablist" aria-label="Date range" className="dn-tabs flex flex-wrap gap-2">
+          <div ref={rangeTabs.ref} role="tablist" aria-label={t('Date range')} className="dn-tabs flex flex-wrap gap-2">
             {rangeTabs.pill}
             {RANGES.map((r) => (
               <button key={r.key} type="button" role="tab" aria-selected={key === r.key} onClick={() => setKey(r.key)}
-                className={`chip ${key === r.key ? 'chip-on' : ''}`}>{r.label}</button>
+                className={`chip ${key === r.key ? 'chip-on' : ''}`}>{t(r.label)}</button>
             ))}
           </div>
-          <button type="button" className="btn" disabled={!report} onClick={exportCsv}>Export CSV</button>
+          <button type="button" className="btn" disabled={!report} onClick={exportCsv}>{t('Export CSV')}</button>
         </div>
       </ScreenHeader>
       <ErrorNote message={error} />
       {!report || !s || !p ? <Skeleton rows={4} /> : (
         <React.Fragment key={key}>
           <div className="dn-stagger grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
-            <Kpi label="Net sales" money now={s.netSales} before={p.netSales} />
-            <Kpi label="Covers" now={s.covers} before={p.covers} />
-            <Kpi label="Average check" money now={s.averageCheck} before={p.averageCheck} />
-            <Kpi label="Bills" now={s.bills} before={p.bills} />
+            <Kpi label={t('Net sales')} money now={s.netSales} before={p.netSales} />
+            <Kpi label={t('Covers')} now={s.covers} before={p.covers} />
+            <Kpi label={t('Average check')} money now={s.averageCheck} before={p.averageCheck} />
+            <Kpi label={t('Bills')} now={s.bills} before={p.bills} />
           </div>
 
           {s.bills === 0 ? (
-            <section className="panel p-8"><p className="m-0 text-muted">No paid bills in this period yet.</p></section>
+            <section className="panel p-8"><p className="m-0 text-muted">{t('No paid bills in this period yet.')}</p></section>
           ) : (
             <>
               <div className="flex flex-wrap gap-5">
                 <section aria-labelledby="sales-chart" className="panel flex min-w-0 flex-[999_1_560px] flex-col gap-4 p-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 id="sales-chart" className="t-section">Sales by {report.bucket}</h2>
-                    {peak && <span className="text-xs text-muted">Busiest: {bucketLabel(peak.bucket, report.bucket)} · {taka(peak.total)}</span>}
+                    <h2 id="sales-chart" className="t-section">{report.bucket === 'hour' ? t('Sales by hour') : t('Sales by day')}</h2>
+                    {peak && <span className="text-xs text-muted">{t('Busiest: {when}', { when: bucketLabel(peak.bucket, report.bucket) })} · {taka(peak.total)}</span>}
                   </div>
                   <div className="overflow-x-auto">
-                    <div role="img" aria-label={`Bar chart of sales by ${report.bucket}`} className="flex h-[220px] min-w-full items-end gap-2 border-b border-line pt-2"
+                    <div role="img" aria-label={report.bucket === 'hour' ? t('Bar chart of sales by hour') : t('Bar chart of sales by day')} className="flex h-[220px] min-w-full items-end gap-2 border-b border-line pt-2"
                       style={{ width: Math.max(report.series.length * 44, 100) }}>
                       {report.series.map((x, i) => (
-                        <div key={x.bucket} className="flex h-full min-w-8 flex-1 flex-col items-center justify-end gap-1.5" title={`${bucketLabel(x.bucket, report.bucket)}: ${taka(x.total)}, ${x.bills} bills`}>
+                        <div key={x.bucket} className="flex h-full min-w-8 flex-1 flex-col items-center justify-end gap-1.5" title={`${bucketLabel(x.bucket, report.bucket)}: ${taka(x.total)}, ${t('{n} bills', { n: x.bills })}`}>
                           <span className="text-[11px] font-medium text-muted">{x.total >= 1000 ? `${Math.round(x.total / 100) / 10}k` : Math.round(x.total)}</span>
                           <div className="dn-grow-y w-full max-w-9 rounded-t-[5px]" style={{ '--n': i, height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? 'var(--color-cream)' : 'var(--color-gold)' } as React.CSSProperties} />
                         </div>
@@ -164,7 +167,7 @@ export function ReportsScreen() {
                 </section>
 
                 <section aria-labelledby="payment-mix" className="panel flex flex-[1_1_300px] flex-col gap-4 p-6">
-                  <h2 id="payment-mix" className="t-section">Payment mix</h2>
+                  <h2 id="payment-mix" className="t-section">{t('Payment mix')}</h2>
                   <div className="dn-grow-x flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
                     {report.payments.map((x) => <div key={x.method} style={{ width: `${(x.amount / totalPaid) * 100}%`, background: METHOD_COLOUR[x.method] }} />)}
                   </div>
@@ -172,7 +175,7 @@ export function ReportsScreen() {
                     {report.payments.map((x) => (
                       <div key={x.method} className="flex items-center gap-2.5">
                         <span className="h-3 w-3 rounded-[3px]" style={{ background: METHOD_COLOUR[x.method] }} />
-                        <span className="flex-1">{METHOD_LABEL[x.method]} <span className="text-xs text-faint">· {x.payments}</span></span>
+                        <span className="flex-1">{t(METHOD_LABEL[x.method])} <span className="text-xs text-faint">· {x.payments}</span></span>
                         <span className="tabular-nums">{taka(x.amount)}</span>
                         <span className="w-10 text-right text-muted">{Math.round((x.amount / totalPaid) * 100)}%</span>
                       </div>
@@ -183,28 +186,28 @@ export function ReportsScreen() {
 
               <div className="flex flex-wrap items-start gap-5">
                 <section aria-labelledby="top-dishes" className="panel flex flex-[1_1_340px] flex-col gap-3.5 p-6">
-                  <h2 id="top-dishes" className="t-section">Top dishes</h2>
+                  <h2 id="top-dishes" className="t-section">{t('Top dishes')}</h2>
                   {report.dishes.map((d, i) => (
                     <div key={d.menuItemId} className="flex flex-col gap-1.5">
-                      <div className="flex justify-between gap-3 text-sm"><span>{d.name}</span><span className="text-muted">{d.quantity} sold · <span className="text-cream">{taka(d.sales)}</span></span></div>
+                      <div className="flex justify-between gap-3 text-sm"><span>{d.name}</span><span className="text-muted">{t('{n} sold', { n: d.quantity })} · <span className="text-cream">{taka(d.sales)}</span></span></div>
                       <div className="h-1.5 rounded-full bg-raised"><div className="dn-grow-x h-full rounded-full bg-gold" style={{ '--n': i, width: `${(d.sales / topSales) * 100}%` } as React.CSSProperties} /></div>
                     </div>
                   ))}
                 </section>
 
                 <section aria-labelledby="staff-table" className="panel flex min-w-0 flex-[999_1_480px] flex-col gap-3 p-6">
-                  <h2 id="staff-table" className="t-section">Staff</h2>
+                  <h2 id="staff-table" className="t-section">{t('Staff')}</h2>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[440px] border-collapse text-sm">
                       <thead><tr className="text-left text-xs text-muted">
-                        {['Server', 'Tables', 'Covers', 'Sales', 'Avg check', 'Avg turn'].map((h) => <th key={h} className="border-b border-gold-line px-3 py-2.5 font-medium">{h}</th>)}
+                        {['Server', 'Tables', 'Covers', 'Sales', 'Avg check', 'Avg turn'].map((h) => <th key={h} className="border-b border-gold-line px-3 py-2.5 font-medium">{t(h)}</th>)}
                       </tr></thead>
                       <tbody className="dn-stagger">
                         {report.staff.map((m) => (
                           <tr key={m.userId ?? m.name} className="border-b border-gold-hair">
                             <td className="px-3 py-2.5 font-medium">{m.name}</td><td className="px-3 py-2.5">{m.tables}</td><td className="px-3 py-2.5">{m.covers}</td>
                             <td className="px-3 py-2.5">{taka(m.total)}</td><td className="px-3 py-2.5">{taka(Math.round((m.total / m.tables) * 100) / 100)}</td>
-                            <td className="px-3 py-2.5">{m.averageTurnMinutes === null ? '—' : `${m.averageTurnMinutes} min`}</td>
+                            <td className="px-3 py-2.5">{m.averageTurnMinutes === null ? '—' : t('{n} min', { n: m.averageTurnMinutes })}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -213,16 +216,16 @@ export function ReportsScreen() {
                 </section>
 
                 <aside aria-labelledby="money-title" className="panel relative isolate flex flex-[1_1_300px] flex-col gap-1 overflow-hidden px-6 py-7">
-                  <h2 id="money-title" className="t-section pb-2">Where the money went</h2>
-                  <MoneyRow label="Food sales" value={taka(s.foodSales)} />
-                  <MoneyRow label="Discounts" value={`−${taka(s.discounts)}`} note={`${s.discountedBills} ${s.discountedBills === 1 ? 'bill' : 'bills'}`} />
-                  <MoneyRow label="Net sales" value={taka(s.netSales)} strong />
-                  <MoneyRow label="Service charge" value={taka(s.serviceCharge)} />
-                  <MoneyRow label="VAT collected" value={taka(s.vat)} note="To pay over to NBR" />
-                  <MoneyRow label="Total taken" value={taka(s.total)} strong />
-                  <MoneyRow label="Voided dishes" value={taka(s.voidedValue)} note={`${s.voidedLines} ${s.voidedLines === 1 ? 'dish' : 'dishes'}, not billed`} />
-                  <MoneyRow label="Food cost" value={foodCostPct === null ? 'Add recipes' : `${taka(s.foodCost)} · ${foodCostPct}%`} note={foodCostPct === null ? undefined : 'Of dishes that have a recipe'} />
-                  {s.averageTurnMinutes !== null && <MoneyRow label="Average table time" value={`${s.averageTurnMinutes} min`} />}
+                  <h2 id="money-title" className="t-section pb-2">{t('Where the money went')}</h2>
+                  <MoneyRow label={t('Food sales')} value={taka(s.foodSales)} />
+                  <MoneyRow label={t('Discounts')} value={`−${taka(s.discounts)}`} note={t(s.discountedBills === 1 ? '{n} bill' : '{n} bills', { n: s.discountedBills })} />
+                  <MoneyRow label={t('Net sales')} value={taka(s.netSales)} strong />
+                  <MoneyRow label={t('Service charge')} value={taka(s.serviceCharge)} />
+                  <MoneyRow label={t('VAT collected')} value={taka(s.vat)} note={t('To pay over to NBR')} />
+                  <MoneyRow label={t('Total taken')} value={taka(s.total)} strong />
+                  <MoneyRow label={t('Voided dishes')} value={taka(s.voidedValue)} note={t(s.voidedLines === 1 ? '{n} dish, not billed' : '{n} dishes, not billed', { n: s.voidedLines })} />
+                  <MoneyRow label={t('Food cost')} value={foodCostPct === null ? t('Add recipes') : `${taka(s.foodCost)} · ${foodCostPct}%`} note={foodCostPct === null ? undefined : t('Of dishes that have a recipe')} />
+                  {s.averageTurnMinutes !== null && <MoneyRow label={t('Average table time')} value={t('{n} min', { n: s.averageTurnMinutes })} />}
                 </aside>
               </div>
             </>

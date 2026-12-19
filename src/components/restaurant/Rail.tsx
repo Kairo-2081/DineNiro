@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { BrandMark } from '../brand';
 import { useTabPill } from '../motion';
+import { LangSwitch, useT } from '../../lib/i18n';
 import { SCREENS_FOR_ROLE, useWorkspace, type Screen, type ScreenName } from './workspace';
 
 const ICONS: Record<ScreenName, React.ReactNode> = {
@@ -30,12 +31,13 @@ export function Icon({ name, className = 'h-6 w-6' }: { name: ScreenName; classN
 export function Rail() {
   const { role, screen, go, session } = useWorkspace();
   const { logout } = useAuth();
+  const t = useT();
   const current = screen.name === 'order' ? 'floor' : screen.name;
   const marker = useTabPill(current, 'rail', '[aria-current="page"]');
   const initials = session.account.name.split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
 
   return (
-    <nav ref={marker.ref} aria-label="Main" className="dn-tabs dn-rail sticky top-0 flex h-screen w-[76px] flex-none flex-col items-center gap-1.5 overflow-y-auto border-r border-gold-hair bg-ink-deep px-1 py-5 sm:w-[88px]">
+    <nav ref={marker.ref} aria-label={t('Main')} className="dn-tabs dn-rail sticky top-0 flex h-screen w-[76px] flex-none flex-col items-center gap-1.5 overflow-y-auto border-r border-gold-hair bg-ink-deep px-1 py-5 sm:w-[88px]">
       <div className="mb-3 flex h-[60px] w-[60px] items-center justify-center">
         <BrandMark size={52} title="DineNiro" />
       </div>
@@ -48,14 +50,15 @@ export function Rail() {
               ? 'border-transparent bg-transparent text-cream'
               : 'border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-cream'}`}>
             <Icon name={name} />
-            {LABELS[name]}
+            {t(LABELS[name])}
           </button>
         );
       })}
       <div className="flex-1" />
+      <LangSwitch className="lang-switch-rail" />
       <span title={session.account.name} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-raised text-[13px] font-medium">{initials}</span>
       <button type="button" onClick={() => void logout()} className="mt-1 min-h-11 cursor-pointer border-0 bg-transparent text-[11px] font-medium text-muted hover:text-cream">
-        Sign out
+        {t('Sign out')}
       </button>
     </nav>
   );
@@ -64,13 +67,14 @@ export function Rail() {
 /** Page heading used by every service screen: restaurant (switchable) above the screen title. */
 export function ScreenHeader({ title, children, back }: { title: React.ReactNode; children?: React.ReactNode; back?: React.ReactNode }) {
   const { session, membership, switchRestaurant } = useWorkspace();
+  const t = useT();
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-2">
         {back}
         {session.memberships.length > 1 ? (
           <label className="eyebrow flex items-center gap-2">
-            <span className="sr-only">Restaurant</span>
+            <span className="sr-only">{t('Restaurant')}</span>
             <select value={membership.restaurantId} onChange={(e) => switchRestaurant(e.target.value)}
               className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] text-muted">
               {session.memberships.map((m) => <option key={m.restaurantId} value={m.restaurantId}>{m.restaurantName}</option>)}

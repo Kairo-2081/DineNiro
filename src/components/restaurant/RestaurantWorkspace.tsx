@@ -16,6 +16,7 @@ import { StockScreen } from './StockScreen';
 import { ReportsScreen } from './ReportsScreen';
 import { StaffManager } from './StaffManager';
 import { can, homeScreen, SCREENS_FOR_ROLE, useWorkspace, WorkspaceContext, type Screen } from './workspace';
+import { useT } from '../../lib/i18n';
 
 const STATUS_COPY = {
   pending: {
@@ -33,20 +34,21 @@ const STATUS_COPY = {
 } as const;
 
 function RestaurantDetails({ restaurant }: { restaurant: Restaurant }) {
+  const t = useT();
   const rows: [string, string][] = [
     ['Phone', restaurant.phone],
     ['Address', `${restaurant.address}, ${restaurant.area}, ${restaurant.city}`],
     ['Cuisine', restaurant.cuisine || '—'],
-    ['Trade licence', restaurant.tradeLicenceNo || 'Not provided'],
-    ['VAT BIN', restaurant.vatBin || 'Not provided'],
+    ['Trade licence', restaurant.tradeLicenceNo || t('Not provided')],
+    ['VAT BIN', restaurant.vatBin || t('Not provided')],
   ];
   return (
-    <aside className="panel relative isolate flex flex-col gap-3 overflow-hidden px-6 py-7" aria-label="Restaurant details">
-      <span className="eyebrow">Details</span>
+    <aside className="panel relative isolate flex flex-col gap-3 overflow-hidden px-6 py-7" aria-label={t('Restaurant details')}>
+      <span className="eyebrow">{t('Details')}</span>
       <dl className="dn-stagger m-0 flex flex-col">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 border-b border-gold-hair py-2.5 text-sm">
-            <dt className="text-muted">{label}</dt>
+            <dt className="text-muted">{t(label)}</dt>
             <dd className="m-0 text-right">{value}</dd>
           </div>
         ))}
@@ -56,10 +58,11 @@ function RestaurantDetails({ restaurant }: { restaurant: Restaurant }) {
 }
 
 function TeamScreen() {
+  const t = useT();
   const { membership, session, restaurant } = useWorkspace();
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 px-6 py-6 sm:px-8">
-      <ScreenHeader title="Team" />
+      <ScreenHeader title={t('Team')} />
       <div className="flex flex-wrap items-start gap-6">
         <div className="min-w-0 flex-[999_1_560px]">
           <StaffManager restaurantId={membership.restaurantId} myRole={membership.role} myUserId={session.account.id} />
@@ -118,27 +121,28 @@ function ServiceShell({ membership, restaurant, setRestaurant, switchRestaurant 
 }
 
 function StatusPage({ membership, restaurant, error }: { membership: RestaurantMembership; restaurant: Restaurant | null; error: string | null }) {
+  const t = useT();
   const { session, logout, refresh } = useAuth();
   const statusCopy = membership.restaurantStatus === 'approved' ? null : STATUS_COPY[membership.restaurantStatus];
   return (
     <div className="min-h-screen">
       <TopBar>
         <span className="flex-1" />
-        <span className="text-sm text-muted">{session?.account.name} · {ROLE_LABELS[membership.role]}</span>
-        <button type="button" className="btn" onClick={() => void logout()}>Sign out</button>
+        <span className="text-sm text-muted">{session?.account.name} · {t(ROLE_LABELS[membership.role])}</span>
+        <button type="button" className="btn" onClick={() => void logout()}>{t('Sign out')}</button>
       </TopBar>
       <main className="mx-auto flex max-w-[1320px] flex-col gap-6 px-6 py-8 sm:px-8">
-        <HeroBand detail={`${ROLE_LABELS[membership.role]} · ${restaurant ? `${restaurant.area}, ${restaurant.city}` : '…'}`} title={membership.restaurantName}>
+        <HeroBand detail={`${t(ROLE_LABELS[membership.role])} · ${restaurant ? `${restaurant.area}, ${restaurant.city}` : '…'}`} title={membership.restaurantName}>
           <StatusBadge status={membership.restaurantStatus} />
         </HeroBand>
         <ErrorNote message={error} />
         <div className="flex flex-wrap items-start gap-6">
           {statusCopy && (
             <section className="panel dn-rise flex min-w-0 flex-[999_1_620px] flex-col gap-3 p-7" role="status">
-              <h2 className="t-section">{statusCopy.title}</h2>
-              {membership.statusReason && <p className="m-0 font-medium text-danger">Reason: {membership.statusReason}</p>}
-              <p className="m-0 text-muted">{statusCopy.body}</p>
-              <div><button type="button" className="btn" onClick={() => void refresh()}>Check again</button></div>
+              <h2 className="t-section">{t(statusCopy.title)}</h2>
+              {membership.statusReason && <p className="m-0 font-medium text-danger">{t('Reason: {reason}', { reason: membership.statusReason })}</p>}
+              <p className="m-0 text-muted">{t(statusCopy.body)}</p>
+              <div><button type="button" className="btn" onClick={() => void refresh()}>{t('Check again')}</button></div>
             </section>
           )}
           <div className="flex flex-[1_1_320px] flex-col gap-6">{restaurant && <RestaurantDetails restaurant={restaurant} />}</div>
@@ -149,6 +153,7 @@ function StatusPage({ membership, restaurant, error }: { membership: RestaurantM
 }
 
 export function RestaurantWorkspace() {
+  const t = useT();
   const { session, logout } = useAuth();
   const memberships = session?.memberships ?? [];
   const [selectedId, setSelectedId] = React.useState(memberships[0]?.restaurantId ?? '');
@@ -170,11 +175,11 @@ export function RestaurantWorkspace() {
   if (!membership) {
     return (
       <div className="min-h-screen">
-        <TopBar><span className="flex-1" /><button type="button" className="btn" onClick={() => void logout()}>Sign out</button></TopBar>
+        <TopBar><span className="flex-1" /><button type="button" className="btn" onClick={() => void logout()}>{t('Sign out')}</button></TopBar>
         <main className="mx-auto max-w-2xl px-6 py-16">
           <section className="panel flex flex-col gap-3 p-8">
-            <h1 className="t-page">No restaurant yet</h1>
-            <p className="m-0 text-muted">Your account is not part of any restaurant right now. Ask the owner or manager to add you again.</p>
+            <h1 className="t-page">{t('No restaurant yet')}</h1>
+            <p className="m-0 text-muted">{t('Your account is not part of any restaurant right now. Ask the owner or manager to add you again.')}</p>
           </section>
         </main>
       </div>
