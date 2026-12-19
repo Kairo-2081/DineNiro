@@ -575,12 +575,13 @@ length, so the interface is built to be glanced at rather than read.
 | **Buttons and panels** | Round, in sentence case, with soft 16 px corners on panels and a brass focus ring on fields. |
 | **Floor** | Tables are tinted by state on a fine dot grid and fade between states over 0.7 s. A table whose food is ready glows softly instead of blinking. |
 | **Kitchen** | Each ticket's timer and top edge go from sage to brass at 10 minutes and to coral after 15, when the ticket lifts with a coral shadow. |
-| **Motion** | One easing curve (expo out), transform and opacity only. Headlines settle out of a blur letter by letter, content fades up as it scrolls in, and the apply button leans toward the pointer. |
+| **Motion** | One easing curve (expo out), transform and opacity only. On the sign-in page headlines settle out of a blur letter by letter and the apply button leans toward the pointer. Inside the app each screen eases in, a marker slides between tabs and side-menu items, lists arrive one item after another, numbers count to new values, report bars grow from their base, dialogs rise out of a blur and a bumped kitchen ticket lifts away. |
 | **Moving backgrounds** | Drawn live by the graphics card: candlelight behind the sign-in page and gold silk behind owner and admin headings, with steam and embers ready for other pages. They follow the pointer a little, stop drawing when off screen and fall back to a still glow without WebGL. |
 | **Reduced motion** | With the system's reduce-motion setting on, every animation and background stands still. |
 
 The pieces live in [`src/components/motion.tsx`](./src/components/motion.tsx):
-`LiveBackground`, `SplitText`, `Reveal` and `useMagnetic`.
+`LiveBackground`, `SplitText`, `Reveal`, `useMagnetic`, `useTabPill`, `CountUp`,
+`Skeleton` and `useSpotlight`.
 
 ## The brand
 
