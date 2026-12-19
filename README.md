@@ -127,7 +127,7 @@ evening's report updates.
 <tr>
 <td width="50%" valign="top">
 <img src="./.github/assets/readme/app-sign-in.jpg" alt="Sign-in page with the DineNiro seal, the headline and the staff sign-in form" width="100%" />
-<p><b>Sign in or apply.</b> Staff sign in with a username or email on a candlelit page; restaurants apply from the same page.</p>
+<p><b>Sign in or apply.</b> The front page shows the product working, on sample data; staff sign in from its top bar with a username or email, and restaurants apply from the same page.</p>
 </td>
 <td width="50%" valign="top">
 <img src="./.github/assets/readme/app-floor.jpg" alt="Floor plan with tables coloured by status and a seated table's details on the right" width="100%" />
@@ -270,7 +270,7 @@ evening's report updates.
 <tr>
 <td width="50%" valign="top">
 <img src="./.github/assets/readme/app-apply.jpg" alt="Restaurant application form with restaurant details, trade licence, VAT BIN and the owner's account" width="100%" />
-<p><b>Apply in one form.</b> Restaurant details, trade licence, VAT BIN and the owner's account, from the sign-in page.</p>
+<p><b>Apply in one form.</b> Restaurant details, trade licence, VAT BIN and the owner's account, from the front page.</p>
 </td>
 <td width="50%" valign="top">
 <img src="./.github/assets/readme/app-admin-audit.jpg" alt="Approvals with the status-change audit trail listing who approved which restaurant and when" width="100%" />
@@ -575,8 +575,8 @@ length, so the interface is built to be glanced at rather than read.
 | **Buttons and panels** | Round, in sentence case, with soft 16 px corners on panels and a brass focus ring on fields. |
 | **Floor** | Tables are tinted by state on a fine dot grid and fade between states over 0.7 s. A table whose food is ready glows softly instead of blinking. |
 | **Kitchen** | Each ticket's timer and top edge go from sage to brass at 10 minutes and to coral after 15, when the ticket lifts with a coral shadow. |
-| **Motion** | One easing curve (expo out), transform and opacity only. On the sign-in page headlines settle out of a blur letter by letter and the apply button leans toward the pointer. Inside the app each screen eases in, a marker slides between tabs and side-menu items, lists arrive one item after another, numbers count to new values, report bars grow from their base, dialogs rise out of a blur and a bumped kitchen ticket lifts away. |
-| **Moving backgrounds** | Drawn live by the graphics card: candlelight behind the sign-in page and gold silk behind owner and admin headings, with steam and embers ready for other pages. They follow the pointer a little, stop drawing when off screen and fall back to a still glow without WebGL. |
+| **Motion** | One easing curve (expo out), transform and opacity only. On the front page a curtain lifts once per visit, headlines settle out of a blur letter by letter, the product window tilts flat as you scroll, one table's night plays out in a pinned story, words light up as you read and a live kitchen rail runs on a sped-up clock. Inside the app each screen eases in, a marker slides between tabs and side-menu items, lists arrive one item after another, numbers count to new values, report bars grow from their base, dialogs rise out of a blur and a bumped kitchen ticket lifts away. |
+| **Moving backgrounds** | Drawn live by the graphics card: candlelight behind the front page's hero, steam behind the table story, embers behind the kitchen and gold silk behind the closing line and the owner and admin headings. They follow the pointer a little, stop drawing when off screen and fall back to a still glow without WebGL. |
 | **Reduced motion** | With the system's reduce-motion setting on, every animation and background stands still. |
 
 The pieces live in [`src/components/motion.tsx`](./src/components/motion.tsx):
@@ -600,7 +600,7 @@ The name is set in **Fraunces**, with *Niro* in brass italic, and the tagline in
 everything people read and Geist Mono for figures. The colours are Ink
 `#140A0C`, Brass `#E2BD86` and Cream `#F6EADE`, with ember, sage and sky for
 table and ticket states. On loading screens the seal's fork and spoon swing shut
-once, and the sign-in page opens on a moving candlelight background
+once, and the front page opens on a moving candlelight background
 (`LiveBackground` in [`src/components/motion.tsx`](./src/components/motion.tsx));
 people who reduce motion see both still. In code: `BrandSeal`, `BrandMark` and `BrandLockup`
 in [`src/components/brand.tsx`](./src/components/brand.tsx), and the icons in `public/`.
@@ -751,7 +751,8 @@ Service routes, under `/api/restaurants/:restaurantId` for approved restaurants:
 
 ```text
 src/
-  components/         React UI: Landing, ApplyForm, brand.tsx (the logo),
+  components/         React UI: Landing (the front page) with landing/ (its demos
+                      and styles), ApplyForm, brand.tsx (the logo),
                       motion.tsx (moving backgrounds and motion helpers),
                       restaurant/ (floor, order, kitchen, bills, bookings, stock,
                       reports, setup, team) and admin/ (approvals)
