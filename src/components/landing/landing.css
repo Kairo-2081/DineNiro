@@ -257,11 +257,25 @@
 /* Big figures */
 .lp-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--lp-line); }
 @media (max-width: 760px) { .lp-figs { grid-template-columns: minmax(0, 1fr); } }
-.lp-fig { padding: 40px 28px 40px 0; border-bottom: 1px solid var(--lp-line); }
-.lp-fig b { display: block; font-family: var(--font-display); font-weight: 300; font-size: clamp(72px, 9vw, 132px); line-height: 0.9; letter-spacing: -0.04em; }
-.lp-fig span { color: var(--lp-mute); font-size: 15px; }
+.lp-fig { position: relative; display: grid; align-content: start; gap: 18px; padding: 34px clamp(18px, 3vw, 40px) 40px; border-bottom: 1px solid var(--lp-line); }
+.lp-fig:first-child { padding-left: 0; }
+.lp-fig + .lp-fig { border-left: 1px solid var(--lp-line); }
+@media (max-width: 760px) { .lp-fig, .lp-fig:first-child { padding-left: 0; padding-right: 0; } .lp-fig + .lp-fig { border-left: 0; } }
+/* A brass hairline that draws across the top of each figure as it comes into view, like the story rail. */
+.lp-fig::before { content: ""; position: absolute; top: -1px; left: 0; height: 1px; width: 100%; background: linear-gradient(90deg, var(--color-gold), transparent);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.4s var(--lp-ease) var(--d, 0ms); }
+.lp-fig[data-in]::before { transform: scaleX(1); }
+.lp-fig .ix { font: 500 12px var(--font-mono); letter-spacing: 0.14em; color: var(--lp-dim); }
+/* The number is set in the display face. .lp-fig .big beats .lp .num, and the inner count span inherits it. */
+.lp .lp-fig .big { display: block; font-family: var(--font-display); font-weight: 300; font-variation-settings: "SOFT" 50, "opsz" 144;
+  font-size: clamp(96px, 12vw, 176px); line-height: 0.82; letter-spacing: -0.05em; font-variant-numeric: lining-nums tabular-nums;
+  background: linear-gradient(100deg, #b8915a, #f6dcb2 40%, var(--color-gold) 60%, #b8915a); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lp .lp-fig .big span { font: inherit; color: inherit; }
+.lp-fig[data-in] .big { animation: dn-sheen 6s linear infinite; }
+.lp-fig .lab { color: var(--lp-mute); font-size: 15px; max-width: 24ch; }
+@media (prefers-reduced-motion: reduce) { .lp-fig::before { transition: none; transform: scaleX(1); } .lp-fig[data-in] .big { animation: none; } }
 
-/* Closing call to action */
 .lp-cta { text-align: center; padding: clamp(120px, 16vw, 220px) 0; overflow: hidden; position: relative; isolation: isolate; }
 .lp-cta h2 { font-size: clamp(54px, 9vw, 140px); letter-spacing: -0.04em; line-height: 0.96; }
 .lp-cta h2 em { font-style: italic; background: linear-gradient(100deg, #b8915a, #f6dcb2 40%, var(--color-gold) 60%, #b8915a); background-size: 200% 100%;

@@ -115,11 +115,13 @@ function In({ children, delay = 0, className = '', as: Tag = 'div' }: { children
   return <Tag ref={ref} className={`dn-reveal ${className}`} data-in={seen || undefined} style={{ '--d': `${delay}ms` } as React.CSSProperties}>{children}</Tag>;
 }
 
-function Figure({ value, label, delay }: { value: number; label: string; delay: number }) {
+function Figure({ index, value, label, delay }: { index: string; value: number; label: string; delay: number }) {
   const [ref, seen] = useSeen<HTMLDivElement>();
   return (
     <div ref={ref} className="lp-fig dn-reveal" data-in={seen || undefined} style={{ '--d': `${delay}ms` } as React.CSSProperties}>
-      <b className="num">{seen ? <CountUp value={value} /> : 0}</b><span>{label}</span>
+      <span className="ix">{index}</span>
+      <b className="big">{seen ? <CountUp value={value} /> : 0}</b>
+      <span className="lab">{label}</span>
     </div>
   );
 }
@@ -357,10 +359,11 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
 
       <section className="sec" style={{ paddingTop: 0 }}>
         <div className="wrap">
+          <div className="head"><In><h2>The whole room, counted.</h2></In></div>
           <div className="lp-figs">
-            <Figure value={7} label="table states, seen at a glance" delay={0} />
-            <Figure value={6} label="staff roles, each with its own screens" delay={120} />
-            <Figure value={4} label="ways to pay, split any way" delay={240} />
+            <Figure index="01" value={7} label="table states, seen at a glance" delay={0} />
+            <Figure index="02" value={6} label="staff roles, each with its own screens" delay={120} />
+            <Figure index="03" value={4} label="ways to pay, split any way" delay={240} />
           </div>
         </div>
       </section>
