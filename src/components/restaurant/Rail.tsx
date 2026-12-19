@@ -79,7 +79,7 @@ export function ScreenHeader({ title, children, back }: { title: React.ReactNode
         ) : (
           <span className="eyebrow">{membership.restaurantName}</span>
         )}
-        <h1 className="m-0 flex items-center gap-3 font-display text-[44px] font-light leading-none">{title}</h1>
+        <h1 className="t-page flex items-center gap-3">{title}</h1>
       </div>
       {children}
     </div>

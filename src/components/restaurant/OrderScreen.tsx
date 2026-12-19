@@ -18,7 +18,7 @@ function DishSheet({ item, onAdd, onClose }: { item: MenuItem; onAdd: (optionIds
     <div role="dialog" aria-modal="true" aria-labelledby="dish-title" className="dn-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <form className="panel dn-dialog flex w-full max-w-md flex-col gap-4 p-6" onSubmit={(e) => { e.preventDefault(); onAdd(chosen, quantity, note.trim()); }}>
-        <h2 id="dish-title" className="m-0 font-display text-3xl font-light">{item.name}</h2>
+        <h2 id="dish-title" className="t-title">{item.name}</h2>
         {item.options.length > 0 && (
           <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
             <legend className="eyebrow mb-2">Options</legend>
@@ -160,7 +160,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
                   aria-label={item.available ? `Add ${item.name}, ${taka(item.price)}` : `${item.name}, sold out`}
                   className="panel dn-lift dn-spot relative isolate flex min-h-[118px] cursor-pointer flex-col justify-between gap-2.5 overflow-hidden p-4 text-left text-cream hover:border-line disabled:cursor-not-allowed disabled:bg-ink-deep disabled:text-faint">
                   <span className="flex flex-col gap-1.5">
-                    <span className="font-display text-[23px] font-light leading-tight">{item.name}</span>
+                    <span className="t-item">{item.name}</span>
                     {item.description && <span className="text-xs leading-snug text-muted">{item.description}</span>}
                   </span>
                   <span className="flex items-center justify-between gap-2">
@@ -184,7 +184,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
       <aside aria-label="Order ticket" className="relative isolate flex w-full flex-col border-l border-gold-hair bg-surface lg:h-screen lg:w-[380px] lg:flex-none lg:sticky lg:top-0">
         <div aria-hidden="true" className="kantha" />
         <div className="flex items-baseline justify-between border-b border-gold-hair px-6 pb-3.5 pt-5">
-          <h2 className="m-0 font-display text-3xl font-light">Ticket</h2>
+          <h2 className="t-section">Ticket</h2>
           <span className="eyebrow">{order?.status === 'billed' ? 'Bill printed' : order?.status ?? ''}</span>
         </div>
         <div className="min-h-0 flex-1 overflow-auto px-6 py-2">

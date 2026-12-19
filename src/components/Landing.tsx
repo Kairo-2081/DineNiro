@@ -31,7 +31,7 @@ function SignInForm({ onApply }: { onApply: () => void }) {
     <form onSubmit={submit} className="glass dn-dialog relative isolate flex flex-col gap-5 p-8 sm:p-9" aria-labelledby="signin-title">
       <div className="flex flex-col gap-2">
         <span className="eyebrow">Staff and owners</span>
-        <h2 id="signin-title" className="m-0 font-display text-4xl font-light">Sign in</h2>
+        <h2 id="signin-title" className="t-title">Sign in</h2>
       </div>
       <ErrorNote message={error} />
       <label className="field">

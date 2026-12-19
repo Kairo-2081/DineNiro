@@ -49,7 +49,7 @@ function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onCha
     <div className="dn-rise flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <span className="eyebrow">{ingredient.category}</span>
-        <h2 className="m-0 font-display text-[34px] font-light leading-tight">{ingredient.name}</h2>
+        <h2 className="t-title">{ingredient.name}</h2>
         <span className="text-sm text-muted">{amount(ingredient.onHand, ingredient.unit)} on hand · par {amount(ingredient.parLevel, ingredient.unit)} · {taka(ingredient.unitCost)}/{ingredient.unit}</span>
       </div>
       <div ref={kindTabs.ref} role="tablist" aria-label="Record" className="dn-tabs grid grid-cols-3 gap-2">
@@ -165,7 +165,7 @@ function RecipeEditor({ dish, ingredients, onSaved }: { dish: MenuItem; ingredie
   return (
     <div className="panel dn-rise relative isolate flex flex-col gap-3 overflow-hidden px-6 py-7">
       <span className="eyebrow">Recipe · used per plate</span>
-      <h2 className="m-0 font-display text-[32px] font-light leading-tight">{dish.name}</h2>
+      <h2 className="t-title">{dish.name}</h2>
       <p className="m-0 text-[13px] text-muted">When a waiter sends this dish to the kitchen, these amounts come off stock.</p>
       <ErrorNote message={error} />
       {lines.map((line, index) => {
@@ -299,7 +299,7 @@ export function StockScreen() {
                 <li key={d.id}>
                   <button type="button" onClick={() => setDishId(d.id)} aria-pressed={d.id === dishId}
                     className={`dn-lift dn-spot relative isolate flex w-full cursor-pointer flex-col gap-1.5 overflow-hidden rounded-2xl border p-3.5 text-left text-cream ${d.id === dishId ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
-                    <span className="font-display text-xl font-light">{d.name}</span>
+                    <span className="t-item">{d.name}</span>
                     <span className="text-xs text-muted">
                       {d.foodCost === null ? 'No recipe yet' : `Food cost ${taka(d.foodCost)} · ${Math.round((d.foodCost / d.price) * 100)}%`}
                       {d.portionsLeft !== null && ` · ${d.portionsLeft} left`}

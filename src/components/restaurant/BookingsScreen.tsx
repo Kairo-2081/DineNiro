@@ -100,7 +100,7 @@ function BookingForm({ day, draft: initial, onDone, onCancel }: { day: Date; dra
     <div role="dialog" aria-modal="true" aria-labelledby="booking-title" className="dn-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <form onSubmit={submit} className="panel dn-dialog flex max-h-[92vh] w-full max-w-xl flex-col gap-4 overflow-auto p-6">
-        <h2 id="booking-title" className="m-0 font-display text-3xl font-light">{draft.id ? 'Change booking' : 'New booking'}</h2>
+        <h2 id="booking-title" className="t-title">{draft.id ? 'Change booking' : 'New booking'}</h2>
         <p className="m-0 text-sm text-muted">{day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <ErrorNote message={error} />
         <div className="grid gap-3 sm:grid-cols-3">
@@ -126,7 +126,7 @@ function BookingForm({ day, draft: initial, onDone, onCancel }: { day: Date; dra
               {tables.map((t) => (
                 <button key={t.tableId} type="button" role="radio" aria-checked={draft.tableId === t.tableId} onClick={() => setDraft({ ...draft, tableId: t.tableId })}
                   className={`flex min-h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center rounded-xl border px-3 transition-[background-color,border-color,color] duration-300 ${draft.tableId === t.tableId ? 'border-gold bg-gold/15 text-gold' : 'border-gold-line bg-surface-2 text-cream'}`}>
-                  <span className="font-display text-xl font-light">{t.label}</span>
+                  <span className="t-item">{t.label}</span>
                   <span className="text-[11px] text-muted">{t.seats} seats</span>
                 </button>
               ))}
@@ -164,7 +164,7 @@ function SeatDialog({ entry, onDone, onCancel }: { entry: WaitlistEntry; onDone:
     <div role="dialog" aria-modal="true" aria-labelledby="seat-title" className="dn-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <div className="panel dn-dialog flex w-full max-w-md flex-col gap-4 p-6">
-        <h2 id="seat-title" className="m-0 font-display text-3xl font-light">Seat {entry.guestName}</h2>
+        <h2 id="seat-title" className="t-title">Seat {entry.guestName}</h2>
         <p className="m-0 text-sm text-muted">{entry.partySize} guests. Choose a free table.</p>
         <ErrorNote message={error} />
         <div className="dn-stagger flex flex-wrap gap-2">
@@ -172,7 +172,7 @@ function SeatDialog({ entry, onDone, onCancel }: { entry: WaitlistEntry; onDone:
           {free.map((t) => (
             <button key={t.tableId} type="button" onClick={() => void seat(t.tableId)}
               className={`dn-lift flex min-h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center rounded-xl border px-3 text-cream ${t.state === 'reserved' ? 'border-dashed border-gold bg-transparent' : 'border-gold-line bg-surface-2'}`}>
-              <span className="font-display text-xl font-light">{t.label}</span>
+              <span className="t-item">{t.label}</span>
               <span className="text-[11px] text-muted">{t.seats} seats{t.state === 'reserved' ? ' · booked soon' : ''}</span>
             </button>
           ))}
@@ -208,7 +208,7 @@ function Waitlist() {
   return (
     <section aria-labelledby="waitlist-title" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 id="waitlist-title" className="m-0 font-display text-3xl font-light">Waitlist</h2>
+        <h2 id="waitlist-title" className="t-title">Waitlist</h2>
         <span className="text-[13px] text-muted"><CountUp value={entries?.length ?? 0} /> waiting</span>
       </div>
       <ErrorNote message={error ?? actionError} />
@@ -260,7 +260,7 @@ function BookingDetail({ booking, onEdit, onChanged, onClose }: { booking: Reser
     <section aria-labelledby="booking-detail" className="dn-rise flex flex-col gap-3">
       <button type="button" onClick={onClose} className="group w-fit cursor-pointer border-0 bg-transparent p-0 text-[13px] font-medium text-gold"><span className="inline-block transition-transform duration-500 ease-out-expo group-hover:-translate-x-1">←</span> Waitlist</button>
       <span className="eyebrow">{STATUS_LABEL[booking.status]} · Table {booking.tableLabel}</span>
-      <h2 id="booking-detail" className="m-0 font-display text-[34px] font-light leading-tight">{booking.guestName}</h2>
+      <h2 id="booking-detail" className="t-title">{booking.guestName}</h2>
       <dl className="m-0 flex flex-col text-sm">
         {[['Time', `${clockTime(booking.startsAt)} to ${clockTime(booking.endsAt)}`], ['Guests', String(booking.partySize)], ['Phone', booking.phone || '—'], ['Note', booking.note || '—'], ['Booked by', booking.createdByName ?? '—']].map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 border-b border-gold-hair py-2.5"><dt className="text-muted">{k}</dt><dd className="m-0 text-right">{v}</dd></div>

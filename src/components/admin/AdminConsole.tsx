@@ -45,7 +45,7 @@ function RestaurantCard({ restaurant, onChanged }: { restaurant: RestaurantSumma
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 className="m-0 font-display text-[28px] font-light leading-tight">{restaurant.name}</h3>
+            <h3 className="t-section">{restaurant.name}</h3>
             <StatusBadge status={restaurant.status} />
           </div>
           <p className="m-0 text-sm text-muted">
@@ -164,7 +164,7 @@ export function AdminConsole() {
 
           <aside aria-label="Audit trail" className="panel relative isolate flex flex-[1_1_320px] flex-col gap-3.5 overflow-hidden px-6 py-7">
             <span className="eyebrow">Audit trail</span>
-            <h2 className="m-0 font-display text-[30px] font-light leading-tight">Status changes</h2>
+            <h2 className="t-section">Status changes</h2>
             {audit.length === 0 && <p className="m-0 text-sm text-muted">Nothing yet.</p>}
             <div className="dn-stagger flex flex-col">
             {audit.map((change) => (

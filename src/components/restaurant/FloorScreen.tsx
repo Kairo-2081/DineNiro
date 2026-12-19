@@ -30,7 +30,7 @@ function TableTile({ table, selected, onSelect, now }: { table: FloorTable; sele
     <button type="button" onClick={onSelect} aria-pressed={selected}
       aria-label={`Table ${table.label}, ${s.label}${table.state === 'free' ? `, ${table.seats} seats` : `, ${table.guests} guests`}`}
       className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 transition-[background-color,border-color,box-shadow,transform] duration-700 ease-out-expo hover:-translate-y-0.5 ${size} ${table.shape === 'round' ? 'mx-auto aspect-square w-[104px] rounded-full' : 'rounded-2xl'} ${s.tile} ${selected ? 'outline-2 outline-offset-4 outline-gold' : ''}`}>
-      <span className="font-display text-[28px] font-light leading-none">{table.label}</span>
+      <span className="t-tile">{table.label}</span>
       <span className="font-mono text-[11px] text-muted">{meta}</span>
       {table.unsentItems > 0 && <span className="rounded-full bg-ember px-2 py-0.5 text-[10px] font-semibold text-on-light">{table.unsentItems} not sent</span>}
     </button>
@@ -118,7 +118,7 @@ export function FloorScreen() {
 
         {floor && floor.length === 0 ? (
           <section className="panel dn-rise flex flex-col items-start gap-3 p-8">
-            <h2 className="m-0 font-display text-3xl font-light">No tables yet</h2>
+            <h2 className="t-section">No tables yet</h2>
             <p className="m-0 text-muted">Add your tables and menu in Setup, and they will appear here.</p>
             {can.supervise(role) && <button type="button" className="btn btn-gold" onClick={() => go({ name: 'setup' })}>Go to setup</button>}
           </section>
@@ -161,7 +161,7 @@ export function FloorScreen() {
             <div key={selected.tableId} className="dn-rise flex flex-col gap-2.5 pt-3">
               <span className="eyebrow">{selected.section} · {selected.seats} seats</span>
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="m-0 font-display text-[44px] font-light leading-none">Table {selected.label}</h2>
+                <h2 className="t-title">Table {selected.label}</h2>
                 <span className="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-cream"><span className={`h-2 w-2 rounded-full ${TABLE_STATES[selected.state].chip}`} />{TABLE_STATES[selected.state].label}</span>
               </div>
             </div>

@@ -21,7 +21,7 @@ export function HeroBand({ eyebrow, title, children }: { eyebrow: string; title:
       <LiveBackground kind="silk" className="opacity-80" />
       <div className="flex flex-col gap-2.5 dn-rise">
         <span className="eyebrow">{eyebrow}</span>
-        <h1 className="m-0 font-display text-5xl font-light leading-none sm:text-[56px]">{title}</h1>
+        <h1 className="t-page">{title}</h1>
       </div>
       {children}
     </div>

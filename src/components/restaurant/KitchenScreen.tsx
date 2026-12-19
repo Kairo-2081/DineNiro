@@ -55,7 +55,7 @@ function Ticket({ ticket, column, now, station, onMoved }: {
     <article className={`${leaving ? 'dn-leave ' : ''}flex flex-col rounded-2xl border border-t-[3px] bg-raised transition-[border-color,box-shadow] duration-1000 ease-out-expo dn-lift ${late ? 'border-ember shadow-[0_20px_40px_-20px_rgb(255_122_92/0.45)]' : minutes >= 10 && ticket.status !== 'ready' ? 'border-gold-line border-t-gold' : 'border-gold-line border-t-sage'}`}>
       <div className="flex items-center justify-between px-4 pb-2.5 pt-3.5">
         <div className="flex flex-col gap-1">
-          <span className="font-display text-[32px] font-light leading-none">{ticket.tableLabel}</span>
+          <span className="t-tile">{ticket.tableLabel}</span>
           <span className="text-xs text-muted">#{ticket.number} · {ticket.serverName ?? '—'}</span>
         </div>
         <span className={`rounded-lg px-2.5 py-2 font-mono text-lg font-medium tabular-nums transition-colors duration-1000 ${timerStyle(minutes, ticket.status)}`}>

@@ -157,7 +157,7 @@ function BillDetail({ billId, onChanged }: { billId: string; onChanged: () => vo
       </div>
       <div className="flex min-w-[300px] flex-1 flex-col gap-5">
         <div className="flex items-baseline justify-between">
-          <h2 className="m-0 font-display text-4xl">Table {bill.tableLabel}</h2>
+          <h2 className="t-title">Table {bill.tableLabel}</h2>
           <span className="text-[28px] font-semibold text-gold">{taka(bill.total)}</span>
         </div>
         {bill.status === 'paid' ? (
