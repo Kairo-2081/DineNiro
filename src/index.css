@@ -72,6 +72,19 @@
 }
 
 @layer components {
+  /* Heading scale, shared with the front page: Fraunces light at five set sizes. */
+  .t-page, .t-title, .t-section, .t-tile, .t-item {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-variation-settings: "SOFT" 50;
+    font-optical-sizing: auto;
+  }
+  .t-page { font-size: clamp(40px, 4.4vw, 56px); line-height: 1; letter-spacing: -0.03em; }
+  .t-title { font-size: 36px; line-height: 1.05; letter-spacing: -0.025em; }
+  .t-section { font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; }
+  .t-tile { font-size: 30px; line-height: 1; letter-spacing: -0.02em; }
+  .t-item { font-size: 22px; line-height: 1.1; letter-spacing: -0.015em; }
   .eyebrow {
     font: 500 13px/1.2 var(--font-sans);
     color: var(--color-muted);
@@ -81,13 +94,16 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 0 20px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 46px;
+    padding: 0 22px;
     border-radius: 999px;
     border: 1px solid var(--color-line);
     background: transparent;
     color: var(--color-cream);
-    font: 500 14px/1 var(--font-sans);
+    font: 500 15px/1 var(--font-sans);
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
@@ -110,11 +126,48 @@
     color: var(--color-on-light);
     border-color: var(--color-cream);
   }
+  .btn-gold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(120px circle at var(--hx, 50%) var(--hy, 50%), rgb(226 189 134 / 0.9), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
   .btn-gold:hover:not(:disabled) {
-    background: #fbf3ea;
+    background: var(--color-cream);
     color: var(--color-on-light);
-    border-color: #fbf3ea;
+    border-color: var(--color-cream);
     box-shadow: 0 10px 40px -8px rgb(226 189 134 / 0.55);
+  }
+  .btn-gold:hover:not(:disabled)::before {
+    opacity: 1;
+  }
+  /* The smaller button for rows and cards; still a full touch target. */
+  .btn-sm {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+  /* A text action inside a row, such as Edit or Remove. */
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-gold);
+    font: 500 13px/1 var(--font-sans);
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .link-btn:hover {
+    text-decoration: underline;
+  }
+  .link-btn.link-danger {
+    color: var(--color-danger);
   }
   .btn-danger {
     border-color: rgb(255 122 92 / 0.45);
@@ -126,7 +179,7 @@
   }
   .panel {
     border: 1px solid var(--color-gold-line);
-    border-radius: 16px;
+    border-radius: 20px;
     background: var(--color-surface);
     box-shadow: inset 0 1px 0 rgb(246 234 222 / 0.05), 0 24px 60px -30px rgb(0 0 0 / 0.75);
   }
@@ -231,8 +284,7 @@
 .dn-pill-pill { border-radius: 999px; background: var(--color-cream); box-shadow: 0 6px 24px -8px rgb(226 189 134 / 0.5); }
 .dn-pill-line { background: var(--color-gold); border-radius: 2px; }
 .dn-tabs-square .dn-pill-pill { border-radius: 16px; }
-.dn-pill-rail { border-radius: 16px; background: rgb(246 234 222 / 0.07); border: 1px solid var(--color-line);
-  box-shadow: inset 2px 0 0 var(--color-gold); }
+.dn-pill-rail { border-radius: 16px; background: rgb(226 189 134 / 0.1); border: 1px solid rgb(226 189 134 / 0.32); }
 .dn-rail > [aria-current="page"] { background: transparent; border-color: transparent; box-shadow: none; }
 
 /* Dialogs rise out of a soft blur. */
