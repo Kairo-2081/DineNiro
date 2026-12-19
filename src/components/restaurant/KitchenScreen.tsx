@@ -97,7 +97,7 @@ export function KitchenScreen() {
     <main className="flex min-h-screen flex-1 flex-col gap-4 bg-ink-deep px-6 py-6">
       <ScreenHeader title={<>Kitchen</>}>
         <div className="flex flex-wrap items-center gap-4">
-          <span className="text-sm text-muted"><CountUp value={active.length} /> open{late > 0 && <> · <span className="font-semibold text-danger">{late} late</span></>}</span>
+          <span className="text-sm text-muted"><CountUp value={active.length} /> open{late > 0 && <> · <span className="font-medium text-danger">{late} late</span></>}</span>
           <div ref={stationTabs.ref} role="tablist" aria-label="Station" className="dn-tabs flex flex-wrap gap-2">
             {stationTabs.pill}
             {(['all', ...STATIONS] as const).map((s) => (

@@ -15,14 +15,14 @@ function PrintedReceipt({ receipt }: { receipt: Receipt }) {
   const paid = bill.status === 'paid';
   const change = bill.payments.reduce((n, p) => n + (p.tendered !== null ? p.tendered - p.amount : 0), 0);
   const row = (label: React.ReactNode, value: React.ReactNode, strong = false) => (
-    <div className={`flex justify-between gap-2 ${strong ? 'text-[15px] font-semibold' : ''}`}><span>{label}</span><span>{value}</span></div>
+    <div className={`flex justify-between gap-2 ${strong ? 'text-[15px] font-medium' : ''}`}><span>{label}</span><span>{value}</span></div>
   );
   return (
     <div className="print-area mx-auto flex w-[310px] flex-col gap-2.5 bg-[#fbf7f0] px-4 pb-6 pt-5 font-mono text-xs leading-relaxed text-on-light shadow-[0_10px_30px_rgb(0_0_0/0.45)]">
       <div className="text-center font-display text-[26px] font-light leading-none">{restaurant.name}</div>
       <div className="text-center">{restaurant.address}, {restaurant.area}<br />{restaurant.phone}{restaurant.vatBin && <><br />BIN {restaurant.vatBin}</>}</div>
       <div className="border-t border-dashed border-[#6b5643]" />
-      {!paid && <div className="text-center font-semibold">BILL: NOT A RECEIPT</div>}
+      {!paid && <div className="text-center font-medium">BILL: NOT A RECEIPT</div>}
       {row(`${paid ? 'Receipt' : 'Bill'} #${String(bill.number).padStart(4, '0')}`, new Date(paid ? bill.paidAt! : bill.createdAt).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' }))}
       {row(`Table ${bill.tableLabel} · ${bill.guests} guests`, bill.serverName ?? '')}
       <div className="border-t border-dashed border-[#6b5643]" />
@@ -41,7 +41,7 @@ function PrintedReceipt({ receipt }: { receipt: Receipt }) {
       {bill.payments.map((p) => row(METHOD_LABELS[p.method] + (p.reference ? ` ${p.reference}` : ''), p.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })))}
       {change > 0 && row('Change', change.toLocaleString('en-IN', { minimumFractionDigits: 2 }))}
       {restaurant.receiptFooter && <><div className="border-t border-dashed border-[#6b5643]" /><div className="text-center">{restaurant.receiptFooter}</div></>}
-      <div className="mt-1 flex items-center justify-center gap-1.5 text-[10px]"><BrandMark size={18} tone="mono" />Powered by DineNiro</div>
+      <div className="mt-1 flex items-center justify-center gap-1.5 text-[11px]"><BrandMark size={18} tone="mono" />Powered by DineNiro</div>
     </div>
   );
 }
@@ -113,9 +113,9 @@ function PaymentForm({ receipt, onPaid }: { receipt: Receipt; onPaid: (r: Receip
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="field">Amount (৳)<input className="input text-lg font-semibold" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        <label className="field">Amount (৳)<input className="input text-lg font-medium" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
         {method === 'cash' ? (
-          <label className="field">Cash received (৳)<input className="input text-lg font-semibold" inputMode="decimal" value={tendered} onChange={(e) => setTendered(e.target.value)} placeholder={String(Math.ceil(value / 500) * 500 || '')} /></label>
+          <label className="field">Cash received (৳)<input className="input text-lg font-medium" inputMode="decimal" value={tendered} onChange={(e) => setTendered(e.target.value)} placeholder={String(Math.ceil(value / 500) * 500 || '')} /></label>
         ) : (
           <label className="field">{method === 'card' ? 'Card slip number (optional)' : 'Transaction ID'}
             <input className="input" required={method !== 'card'} value={reference} onChange={(e) => setReference(e.target.value)} maxLength={100} />
@@ -124,7 +124,7 @@ function PaymentForm({ receipt, onPaid }: { receipt: Receipt; onPaid: (r: Receip
       </div>
       {change > 0 && <div className="dn-rise flex items-center justify-between rounded-xl bg-ok-bg px-4 py-3 text-ok"><span>Change due</span><span className="font-mono text-xl font-medium"><CountUp value={change} format={(n) => taka(Math.round(n * 100) / 100)} /></span></div>}
       {change < 0 && <p className="m-0 text-sm text-warn">Cash received is less than the amount.</p>}
-      <button type="submit" className="btn btn-gold min-h-16 text-[15px]" disabled={busy || !(value > 0) || change < 0}>Take {taka(value || 0)}</button>
+      <button type="submit" className="btn btn-gold btn-lg" disabled={busy || !(value > 0) || change < 0}>Take {taka(value || 0)}</button>
     </form>
   );
 }
@@ -158,13 +158,13 @@ function BillDetail({ billId, onChanged }: { billId: string; onChanged: () => vo
       <div className="flex min-w-[300px] flex-1 flex-col gap-5">
         <div className="flex items-baseline justify-between">
           <h2 className="t-title">Table {bill.tableLabel}</h2>
-          <span className="text-[28px] font-semibold text-gold">{taka(bill.total)}</span>
+          <span className="font-mono text-[28px] font-medium text-gold">{taka(bill.total)}</span>
         </div>
         {bill.status === 'paid' ? (
           <p className="m-0 rounded bg-ok-bg px-4 py-3 text-ok">Paid in full at {clockTime(bill.paidAt!)}. The table is free again.</p>
         ) : (
           <>
-            {bill.paid > 0 && <p className="m-0 text-muted">{taka(bill.paid)} paid · <span className="font-semibold text-cream">{taka(Math.round((bill.total - bill.paid) * 100) / 100)} left</span></p>}
+            {bill.paid > 0 && <p className="m-0 text-muted">{taka(bill.paid)} paid · <span className="font-medium text-cream">{taka(Math.round((bill.total - bill.paid) * 100) / 100)} left</span></p>}
             {can.supervise(role) && bill.payments.length === 0 && (
               <div className="flex flex-wrap items-end gap-2.5">
                 <label className="field flex-1">Discount on food (৳)<input className="input" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder={bill.discount ? String(bill.discount) : '0'} /></label>

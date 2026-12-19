@@ -32,7 +32,7 @@ function TableTile({ table, selected, onSelect, now }: { table: FloorTable; sele
       className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 transition-[background-color,border-color,box-shadow,transform] duration-700 ease-out-expo hover:-translate-y-0.5 ${size} ${table.shape === 'round' ? 'mx-auto aspect-square w-[104px] rounded-full' : 'rounded-2xl'} ${s.tile} ${selected ? 'outline-2 outline-offset-4 outline-gold' : ''}`}>
       <span className="t-tile">{table.label}</span>
       <span className="font-mono text-[11px] text-muted">{meta}</span>
-      {table.unsentItems > 0 && <span className="rounded-full bg-ember px-2 py-0.5 text-[10px] font-semibold text-on-light">{table.unsentItems} not sent</span>}
+      {table.unsentItems > 0 && <span className="rounded-full bg-ember px-2 py-0.5 text-[11px] font-medium text-on-light">{table.unsentItems} not sent</span>}
     </button>
   );
 }
@@ -70,9 +70,9 @@ function SeatPanel({ table, onSeated }: { table: FloorTable; onSeated: (orderId:
       <ErrorNote message={error} />
       {booking && (
         <div className={`flex flex-col gap-2.5 rounded-xl border px-4 py-3 ${table.state === 'reserved' ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
-          <span className="text-sm">Booked at <span className="font-semibold">{clockTime(booking.startsAt)}</span> for {booking.guestName} ({booking.partySize})</span>
+          <span className="text-sm">Booked at <span className="font-medium">{clockTime(booking.startsAt)}</span> for {booking.guestName} ({booking.partySize})</span>
           {table.state === 'reserved' && (
-            <button type="button" className="btn btn-gold min-h-12" disabled={busy} onClick={() => void seatBooking()}>Seat {booking.guestName}</button>
+            <button type="button" className="btn btn-gold btn-lg" disabled={busy} onClick={() => void seatBooking()}>Seat {booking.guestName}</button>
           )}
         </div>
       )}
@@ -81,12 +81,12 @@ function SeatPanel({ table, onSeated }: { table: FloorTable; onSeated: (orderId:
         <span className="text-sm">Guests</span>
         <span className="flex items-center gap-4">
           <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One fewer guest" onClick={() => setGuests(Math.max(1, guests - 1))}>−</button>
-          <span className="min-w-6 text-center text-xl font-semibold">{guests}</span>
+          <span className="min-w-6 text-center text-xl font-medium">{guests}</span>
           <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One more guest" onClick={() => setGuests(Math.min(60, guests + 1))}>+</button>
         </span>
       </div>
       {guests > table.seats && <p className="m-0 text-sm text-warn">More guests than seats: bring extra chairs.</p>}
-      <button type="button" className="btn btn-gold min-h-14" disabled={busy} onClick={() => void seat()}>Seat {guests} {guests === 1 ? 'guest' : 'guests'}</button>
+      <button type="button" className="btn btn-gold btn-lg" disabled={busy} onClick={() => void seat()}>Seat {guests} {guests === 1 ? 'guest' : 'guests'}</button>
     </div>
   );
 }
@@ -174,9 +174,9 @@ export function FloorScreen() {
                     <div key={k} className="bg-surface-2 p-3"><dt className="text-[11px] text-muted">{k}</dt><dd className="m-0 mt-1.5 truncate text-[17px] font-medium">{v}</dd></div>
                   ))}
                 </dl>
-                <div className="flex justify-between text-base font-semibold"><span className="font-medium text-muted">Running total</span><span className="font-mono">{taka(selected.runningTotal)}</span></div>
+                <div className="flex justify-between text-base font-medium"><span className="font-medium text-muted">Running total</span><span className="font-mono">{taka(selected.runningTotal)}</span></div>
                 <div className="flex-1" />
-                <button type="button" className="btn btn-gold min-h-14" onClick={() => go({ name: 'order', orderId: selected.orderId! })}>
+                <button type="button" className="btn btn-gold btn-lg" onClick={() => go({ name: 'order', orderId: selected.orderId! })}>
                   {can.order(role) ? 'Open order' : 'View order'}
                 </button>
               </>

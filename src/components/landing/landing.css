@@ -45,7 +45,7 @@
 .lp-btn.ghost { background: transparent; color: var(--color-cream); border: 1px solid var(--lp-line2); }
 .lp-btn.ghost:hover { background: rgb(246 234 222 / 0.06); }
 .lp-btn.sm { height: 38px; padding: 0 16px; font-size: 14px; }
-.lp-btn i { display: inline-block; transition: transform 0.5s var(--lp-ease); font-style: normal; }
+.lp-btn i { display: inline-flex; transition: transform 0.5s var(--lp-ease); font-style: normal; }
 .lp-btn:hover i { transform: translateX(4px); }
 
 /* First-visit curtain */

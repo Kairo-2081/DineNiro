@@ -1,7 +1,7 @@
 import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import { STOCK_UNITS, type Ingredient, type MenuItem, type StockMovement, type StockUnit } from '../../types';
-import { ErrorNote } from '../ui';
+import { ErrorNote, Glyph } from '../ui';
 import { CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
@@ -182,14 +182,14 @@ function RecipeEditor({ dish, ingredients, onSaved }: { dish: MenuItem; ingredie
               <input className="input" inputMode="decimal" disabled={!editable} value={line.quantity} onChange={(e) => setLines(lines.map((l, i) => i === index ? { ...l, quantity: e.target.value } : l))} />
             </label>
             <span className="w-8 pb-3 text-sm text-muted">{ing?.unit ?? ''}</span>
-            {editable && <button type="button" aria-label="Remove ingredient" className="min-h-11 cursor-pointer border-0 bg-transparent px-1 text-lg text-danger" onClick={() => setLines(lines.filter((_, i) => i !== index))}>×</button>}
+            {editable && <button type="button" aria-label="Remove ingredient" className="link-btn link-danger px-1" onClick={() => setLines(lines.filter((_, i) => i !== index))}><Glyph name="close" className="h-5 w-5" /></button>}
           </div>
         );
       })}
-      {editable && <button type="button" className="w-fit cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-gold" onClick={() => setLines([...lines, { ingredientId: '', quantity: '' }])}>+ Add ingredient</button>}
+      {editable && <button type="button" className="link-btn w-fit" onClick={() => setLines([...lines, { ingredientId: '', quantity: '' }])}>+ Add ingredient</button>}
       <div className="flex items-baseline justify-between pt-1">
         <span className="text-sm text-muted">Food cost / plate</span>
-        <span className="text-xl font-semibold text-gold">{taka(Math.round(cost * 100) / 100)} <span className={`text-[13px] font-medium ${pct > 40 ? 'text-warn' : 'text-muted'}`}>· {pct}% of {taka(dish.price)}</span></span>
+        <span className="font-mono text-xl font-medium text-gold">{taka(Math.round(cost * 100) / 100)} <span className={`text-[13px] font-medium ${pct > 40 ? 'text-warn' : 'text-muted'}`}>· {pct}% of {taka(dish.price)}</span></span>
       </div>
       {editable && (
         <div className="flex items-center justify-end gap-3">

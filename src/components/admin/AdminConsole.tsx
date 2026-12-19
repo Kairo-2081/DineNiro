@@ -2,7 +2,7 @@ import React from 'react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import type { PlatformStats, RestaurantStatus, RestaurantStatusChange, RestaurantSummary } from '../../types';
-import { ErrorNote, formatDate, HeroBand, Initials, StatusBadge, TopBar } from '../ui';
+import { ErrorNote, formatDate, Glyph, HeroBand, Initials, StatusBadge, TopBar } from '../ui';
 import { CountUp, Skeleton, useTabPill } from '../motion';
 
 const TABS: { status: RestaurantStatus; label: string }[] = [
@@ -53,11 +53,11 @@ function RestaurantCard({ restaurant, onChanged }: { restaurant: RestaurantSumma
           </p>
           <p className="m-0 text-sm text-muted">{restaurant.address}</p>
           <div className="flex flex-wrap gap-2 pt-1 text-xs font-medium">
-            <span className={`rounded-full px-2.5 py-1.5 ${restaurant.tradeLicenceNo ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn'}`}>
-              {restaurant.tradeLicenceNo ? `✓ Trade licence ${restaurant.tradeLicenceNo}` : '! Trade licence missing'}
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 ${restaurant.tradeLicenceNo ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn'}`}>
+              <Glyph name={restaurant.tradeLicenceNo ? 'check' : 'alert'} className="h-3.5 w-3.5" />{restaurant.tradeLicenceNo ? `Trade licence ${restaurant.tradeLicenceNo}` : 'Trade licence missing'}
             </span>
-            <span className={`rounded-full px-2.5 py-1.5 ${restaurant.vatBin ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn'}`}>
-              {restaurant.vatBin ? `✓ BIN ${restaurant.vatBin}` : '! VAT BIN missing'}
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 ${restaurant.vatBin ? 'bg-ok-bg text-ok' : 'bg-warn-bg text-warn'}`}>
+              <Glyph name={restaurant.vatBin ? 'check' : 'alert'} className="h-3.5 w-3.5" />{restaurant.vatBin ? `BIN ${restaurant.vatBin}` : 'VAT BIN missing'}
             </span>
           </div>
           {restaurant.statusReason && <p className="m-0 text-sm text-danger">“{restaurant.statusReason}”</p>}
@@ -171,7 +171,7 @@ export function AdminConsole() {
               <div key={change.id} className="flex flex-col gap-1 border-b border-gold-hair py-2.5">
                 <span className="text-sm leading-snug">
                   <span className="font-medium">{change.restaurantName}</span>{' '}
-                  {change.oldStatus ? `${change.oldStatus} → ${change.newStatus}` : 'applied'}
+                  {change.oldStatus ? <span className="inline-flex items-center gap-1.5">{change.oldStatus}<Glyph name="arrow-right" className="h-3.5 w-3.5" />{change.newStatus}</span> : 'applied'}
                   {change.reason && <span className="text-muted">: {change.reason}</span>}
                 </span>
                 <span className="text-xs text-faint">{change.changedByName ?? 'Removed account'} · {formatDate(change.changedAt)}</span>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { clockTime, minutesSince, useNow, usePolling } from '../../lib/format';
 import type { AvailableTable, Reservation, WaitlistEntry } from '../../types';
-import { ErrorNote } from '../ui';
+import { ErrorNote, Glyph } from '../ui';
 import { CountUp } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
@@ -223,8 +223,8 @@ function Waitlist() {
             </div>
             {can.book(role) && (
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" className="btn min-h-11 px-3 text-[11px]" onClick={() => void calls.waitlistLeft(w.id).then(refresh)}>Left</button>
-                <button type="button" className="btn btn-gold min-h-11 px-3 text-[11px]" onClick={() => setSeating(w)}>Seat</button>
+                <button type="button" className="btn btn-sm" onClick={() => void calls.waitlistLeft(w.id).then(refresh)}>Left</button>
+                <button type="button" className="btn btn-gold btn-sm" onClick={() => setSeating(w)}>Seat</button>
               </div>
             )}
           </div>
@@ -258,7 +258,7 @@ function BookingDetail({ booking, onEdit, onChanged, onClose }: { booking: Reser
   const upcoming = booking.status === 'booked' && can.book(role);
   return (
     <section aria-labelledby="booking-detail" className="dn-rise flex flex-col gap-3">
-      <button type="button" onClick={onClose} className="group w-fit cursor-pointer border-0 bg-transparent p-0 text-[13px] font-medium text-gold"><span className="inline-block transition-transform duration-500 ease-out-expo group-hover:-translate-x-1">←</span> Waitlist</button>
+      <button type="button" onClick={onClose} className="link-btn group w-fit gap-1.5"><span className="inline-flex transition-transform duration-500 ease-out-expo group-hover:-translate-x-1"><Glyph name="arrow-left" /></span>Waitlist</button>
       <span className="eyebrow">{STATUS_LABEL[booking.status]} · Table {booking.tableLabel}</span>
       <h2 id="booking-detail" className="t-title">{booking.guestName}</h2>
       <dl className="m-0 flex flex-col text-sm">
@@ -269,11 +269,11 @@ function BookingDetail({ booking, onEdit, onChanged, onClose }: { booking: Reser
       <ErrorNote message={error} />
       {upcoming && (
         <div className="flex flex-col gap-2.5 pt-2">
-          <button type="button" className="btn btn-gold min-h-14" onClick={() => void act(async () => afterSeating((await calls.seatBooking(booking.id)).orderId))}>Seat now</button>
+          <button type="button" className="btn btn-gold btn-lg" onClick={() => void act(async () => afterSeating((await calls.seatBooking(booking.id)).orderId))}>Seat now</button>
           <div className="grid grid-cols-3 gap-2">
-            <button type="button" className="btn px-2" onClick={onEdit}>Change</button>
-            <button type="button" className="btn btn-danger px-2" onClick={() => void act(() => calls.closeBooking(booking.id, 'no_show'))}>No-show</button>
-            <button type="button" className="btn btn-danger px-2" onClick={() => { if (window.confirm(`Cancel ${booking.guestName}'s booking?`)) void act(() => calls.closeBooking(booking.id, 'cancelled')); }}>Cancel</button>
+            <button type="button" className="btn btn-sm" onClick={onEdit}>Change</button>
+            <button type="button" className="btn btn-danger btn-sm" onClick={() => void act(() => calls.closeBooking(booking.id, 'no_show'))}>No-show</button>
+            <button type="button" className="btn btn-danger btn-sm" onClick={() => { if (window.confirm(`Cancel ${booking.guestName}'s booking?`)) void act(() => calls.closeBooking(booking.id, 'cancelled')); }}>Cancel</button>
           </div>
         </div>
       )}
@@ -327,10 +327,10 @@ export function BookingsScreen() {
       <main className="flex min-w-0 flex-[999_1_620px] flex-col gap-5 px-6 py-6 sm:px-8">
         <ScreenHeader title={<>Reservations</>}>
           <div className="flex flex-wrap items-center gap-2.5">
-            <button type="button" className="btn min-h-11 px-3.5" aria-label="Previous day" onClick={() => setOffset(offset - 1)}>‹</button>
-            <button type="button" className="btn min-h-11 px-3.5" onClick={() => setOffset(0)} disabled={offset === 0}>Today</button>
-            <button type="button" className="btn min-h-11 px-3.5" aria-label="Next day" onClick={() => setOffset(offset + 1)}>›</button>
-            {can.book(role) && <button type="button" className="btn btn-gold min-h-11" onClick={() => setForm(newDraft())}>New booking</button>}
+            <button type="button" className="btn btn-sm" aria-label="Previous day" onClick={() => setOffset(offset - 1)}><Glyph name="chevron-left" /></button>
+            <button type="button" className="btn btn-sm" onClick={() => setOffset(0)} disabled={offset === 0}>Today</button>
+            <button type="button" className="btn btn-sm" aria-label="Next day" onClick={() => setOffset(offset + 1)}><Glyph name="chevron-right" /></button>
+            {can.book(role) && <button type="button" className="btn btn-gold btn-sm" onClick={() => setForm(newDraft())}>New booking</button>}
           </div>
         </ScreenHeader>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
@@ -346,7 +346,7 @@ export function BookingsScreen() {
         {floor && tables.length === 0 ? <p className="text-muted">Add tables in Setup first.</p> : (
           <div ref={scroller} className="overflow-x-auto rounded-2xl border border-gold-line bg-surface">
             <div key={offset} className="dn-stagger relative" style={{ width: LABEL_WIDTH + SLOTS * SLOT_WIDTH }}>
-              <div className="sticky top-0 flex h-9 border-b border-gold-line text-[11px] font-semibold text-muted">
+              <div className="sticky top-0 flex h-9 border-b border-gold-line text-[11px] font-medium text-muted">
                 <span className="sticky left-0 z-10 flex-none bg-surface pl-3.5 leading-9" style={{ width: LABEL_WIDTH }}>Table</span>
                 {Array.from({ length: SLOTS }, (_, i) => {
                   const m = i * SLOT_MINUTES;
@@ -357,7 +357,7 @@ export function BookingsScreen() {
                 <div key={t.id} className="relative flex h-[54px] border-b border-gold-hair">
                   <span className="sticky left-0 z-10 flex flex-none flex-col justify-center bg-surface pl-3.5" style={{ width: LABEL_WIDTH }}>
                     <span className="font-display text-lg font-light leading-none">{t.label}</span>
-                    <span className="text-[10px] text-faint">{t.seats} seats</span>
+                    <span className="text-[11px] text-faint">{t.seats} seats</span>
                   </span>
                   <div className={`relative flex-1 ${can.book(role) ? 'cursor-copy' : ''}`} onClick={(e) => onRowClick(e, t.id)}
                     style={{ backgroundImage: `repeating-linear-gradient(90deg, transparent 0 ${SLOT_WIDTH - 1}px, rgb(216 179 124 / 0.06) ${SLOT_WIDTH - 1}px ${SLOT_WIDTH}px)` }}>

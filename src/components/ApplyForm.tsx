@@ -78,7 +78,7 @@ export function ApplyForm({ onCancel }: { onCancel: () => void }) {
 
       <div className="flex flex-wrap justify-end gap-3">
         <button type="button" className="btn" onClick={onCancel}>Back</button>
-        <button type="submit" className="btn btn-gold min-h-[52px]" disabled={busy}>{busy ? 'Sending…' : 'Send application'}</button>
+        <button type="submit" className="btn btn-gold btn-lg" disabled={busy}>{busy ? 'Sending…' : 'Send application'}</button>
       </div>
     </form>
   );

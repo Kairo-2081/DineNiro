@@ -150,6 +150,12 @@
     padding: 0 16px;
     font-size: 13px;
   }
+  /* The one main action on a screen, sized for a thumb. */
+  .btn-lg {
+    min-height: 56px;
+    padding: 0 26px;
+    font-size: 16px;
+  }
   /* A text action inside a row, such as Edit or Remove. */
   .link-btn {
     display: inline-flex;

@@ -2,7 +2,7 @@ import React from 'react';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { ApplyForm } from './ApplyForm';
-import { ErrorNote, TopBar } from './ui';
+import { ErrorNote, Glyph, TopBar } from './ui';
 import { BrandMark } from './brand';
 import { CountUp, LiveBackground, SplitText, useMagnetic, useReducedMotion } from './motion';
 import { KitchenDemo, LiveFloor, Slots, StoryDevice, Toggle86 } from './landing/demos';
@@ -42,7 +42,7 @@ function SignInForm({ onApply }: { onApply: () => void }) {
         Password
         <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </label>
-      <button type="submit" className="btn btn-gold min-h-[52px]" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <button type="submit" className="btn btn-gold btn-lg" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       <p className="m-0 text-center text-sm text-muted">
         Running a restaurant?{' '}
         <button type="button" onClick={onApply} className="cursor-pointer border-0 bg-transparent p-0 font-medium text-gold underline-offset-4 hover:underline">
@@ -253,7 +253,7 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
               </h1>
               <In delay={700}><p className="lead">DineNiro runs the floor, the kitchen and the bill from one screen, so your team watches guests, not tablets.</p></In>
               <In delay={850} className="ctas">
-                <button ref={heroSignIn} type="button" className="lp-btn gold" onClick={onSignIn}><span>Sign in <i>→</i></span></button>
+                <button ref={heroSignIn} type="button" className="lp-btn gold" onClick={onSignIn}><span>Sign in <i><Glyph name="arrow-right" /></i></span></button>
                 <button type="button" className="lp-btn ghost" onClick={onApply}>Apply for your restaurant</button>
               </In>
               <In delay={1000} className="lp-stage">
@@ -372,7 +372,7 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
         <div className="wrap">
           <In><h2>Tonight, run the room, <em>not the app.</em></h2></In>
           <In delay={150} className="ctas">
-            <button ref={ctaApply} type="button" className="lp-btn gold" onClick={onApply}><span>Apply for your restaurant <i>→</i></span></button>
+            <button ref={ctaApply} type="button" className="lp-btn gold" onClick={onApply}><span>Apply for your restaurant <i><Glyph name="arrow-right" /></i></span></button>
             <button type="button" className="lp-btn ghost" onClick={onSignIn}>Sign in</button>
           </In>
         </div>

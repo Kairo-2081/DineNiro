@@ -79,7 +79,7 @@ function toCsv(report: SalesReport, rangeLabel: string, restaurantName: string) 
 
 function MoneyRow({ label, value, strong = false, note }: { label: string; value: string; strong?: boolean; note?: string }) {
   return (
-    <div className={`flex items-baseline justify-between gap-3 border-b border-gold-hair py-2.5 text-sm ${strong ? 'font-semibold' : ''}`}>
+    <div className={`flex items-baseline justify-between gap-3 border-b border-gold-hair py-2.5 text-sm ${strong ? 'font-medium' : ''}`}>
       <span className={strong ? '' : 'text-muted'}>{label}{note && <span className="block text-xs font-normal text-faint">{note}</span>}</span>
       <span className="tabular-nums">{value}</span>
     </div>
@@ -124,7 +124,7 @@ export function ReportsScreen() {
                 className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${key === r.key ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{r.label}</button>
             ))}
           </div>
-          <button type="button" className="btn min-h-11" disabled={!report} onClick={exportCsv}>Export CSV</button>
+          <button type="button" className="btn" disabled={!report} onClick={exportCsv}>Export CSV</button>
         </div>
       </ScreenHeader>
       <ErrorNote message={error} />
@@ -152,7 +152,7 @@ export function ReportsScreen() {
                       style={{ width: Math.max(report.series.length * 44, 100) }}>
                       {report.series.map((x, i) => (
                         <div key={x.bucket} className="flex h-full min-w-8 flex-1 flex-col items-center justify-end gap-1.5" title={`${bucketLabel(x.bucket, report.bucket)}: ${taka(x.total)}, ${x.bills} bills`}>
-                          <span className="text-[10px] font-semibold text-muted">{x.total >= 1000 ? `${Math.round(x.total / 100) / 10}k` : Math.round(x.total)}</span>
+                          <span className="text-[11px] font-medium text-muted">{x.total >= 1000 ? `${Math.round(x.total / 100) / 10}k` : Math.round(x.total)}</span>
                           <div className="dn-grow-y w-full max-w-9 rounded-t-[5px]" style={{ '--n': i, height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? '#f6eade' : '#e2bd86' } as React.CSSProperties} />
                         </div>
                       ))}
