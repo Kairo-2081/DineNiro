@@ -3,6 +3,7 @@ import { minutesSince, useNow, usePolling } from '../../lib/format';
 import type { KitchenTicket, Station, TicketStatus } from '../../types';
 import { STATIONS } from '../../types';
 import { ErrorNote } from '../ui';
+import { afterLeave, CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
 
@@ -26,6 +27,7 @@ function Ticket({ ticket, column, now, station, onMoved }: {
 }) {
   const { calls, role } = useWorkspace();
   const [busy, setBusy] = React.useState(false);
+  const [leaving, setLeaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const since = ticket.status === 'ready' ? ticket.readyAt : ticket.sentAt;
   const minutes = minutesSince(since, now);
@@ -39,6 +41,9 @@ function Ticket({ ticket, column, now, station, onMoved }: {
     setError(null);
     try {
       await calls.advance(ticket.id, ticket.status);
+      // Let the ticket lift away before the columns refresh.
+      setLeaving(true);
+      await afterLeave();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not move the ticket.');
     }
@@ -47,7 +52,7 @@ function Ticket({ ticket, column, now, station, onMoved }: {
   };
 
   return (
-    <article className={`dn-rise flex flex-col rounded-2xl border border-t-[3px] bg-raised transition-[border-color,box-shadow] duration-1000 ease-out-expo ${late ? 'border-ember shadow-[0_20px_40px_-20px_rgb(255_122_92/0.45)]' : minutes >= 10 && ticket.status !== 'ready' ? 'border-gold-line border-t-gold' : 'border-gold-line border-t-sage'}`}>
+    <article className={`${leaving ? 'dn-leave ' : ''}flex flex-col rounded-2xl border border-t-[3px] bg-raised transition-[border-color,box-shadow] duration-1000 ease-out-expo dn-lift ${late ? 'border-ember shadow-[0_20px_40px_-20px_rgb(255_122_92/0.45)]' : minutes >= 10 && ticket.status !== 'ready' ? 'border-gold-line border-t-gold' : 'border-gold-line border-t-sage'}`}>
       <div className="flex items-center justify-between px-4 pb-2.5 pt-3.5">
         <div className="flex flex-col gap-1">
           <span className="font-display text-[32px] font-light leading-none">{ticket.tableLabel}</span>
@@ -86,16 +91,18 @@ export function KitchenScreen() {
   const tickets = data?.tickets ?? [];
   const active = tickets.filter((t) => t.status !== 'served');
   const late = active.filter((t) => t.status !== 'ready' && minutesSince(t.sentAt, now + skew) > LATE_MINUTES).length;
+  const stationTabs = useTabPill(station);
 
   return (
     <main className="flex min-h-screen flex-1 flex-col gap-4 bg-ink-deep px-6 py-6">
       <ScreenHeader title={<>Kitchen</>}>
         <div className="flex flex-wrap items-center gap-4">
-          <span className="text-sm text-muted">{active.length} open{late > 0 && <> · <span className="font-semibold text-danger">{late} late</span></>}</span>
-          <div role="tablist" aria-label="Station" className="flex flex-wrap gap-2">
+          <span className="text-sm text-muted"><CountUp value={active.length} /> open{late > 0 && <> · <span className="font-semibold text-danger">{late} late</span></>}</span>
+          <div ref={stationTabs.ref} role="tablist" aria-label="Station" className="dn-tabs flex flex-wrap gap-2">
+            {stationTabs.pill}
             {(['all', ...STATIONS] as const).map((s) => (
               <button key={s} type="button" role="tab" aria-selected={station === s} onClick={() => setStation(s)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium ${station === s ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>
+                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${station === s ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>
                 {s === 'all' ? 'All stations' : STATION_LABELS[s]}
               </button>
             ))}
@@ -103,6 +110,7 @@ export function KitchenScreen() {
         </div>
       </ScreenHeader>
       <ErrorNote message={error} />
+      {!data && !error && <Skeleton rows={3} />}
       <div className="grid flex-1 gap-4 md:grid-cols-3">
         {COLUMNS.map((column) => {
           const list = tickets.filter((t) => t.status === column.status)
@@ -111,9 +119,9 @@ export function KitchenScreen() {
             <section key={column.status} aria-label={column.title} className="flex min-h-0 flex-col gap-3">
               <div className="flex items-center justify-between border-b border-line pb-2.5">
                 <h2 className="eyebrow m-0 text-xs">{column.title}</h2>
-                <span className="font-mono text-[13px] text-muted">{list.length}</span>
+                <span className="font-mono text-[13px] text-muted"><CountUp value={list.length} /></span>
               </div>
-              <div className="flex flex-col gap-3 pb-5">
+              <div className="dn-stagger flex flex-col gap-3 pb-5">
                 {list.map((t) => <Ticket key={t.id} ticket={t} column={column} now={now + skew} station={station} onMoved={() => void refresh()} />)}
                 {data && list.length === 0 && <p className="m-0 py-6 text-center text-sm text-faint">Nothing here.</p>}
               </div>
