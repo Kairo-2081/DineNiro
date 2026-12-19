@@ -11,10 +11,10 @@ const REASON_LABEL: Record<StockMovement['reason'], string> = { sale: 'Sold', vo
 
 function status(i: Ingredient) {
   const days = i.usedPerDay > 0 ? i.onHand / i.usedPerDay : null;
-  if (i.onHand <= 0) return { label: 'Out', style: 'bg-ember text-on-light', bar: '#ff7a5c' };
-  if (i.parLevel > 0 && i.onHand < i.parLevel * 0.5) return { label: days !== null && days < 1 ? 'Runs out today' : 'Low', style: 'bg-ember text-on-light', bar: '#ff7a5c' };
-  if (i.parLevel > 0 && i.onHand < i.parLevel) return { label: 'Below par', style: 'bg-warn-bg text-warn', bar: '#e2bd86' };
-  return { label: days !== null ? `~${Math.max(1, Math.round(days))} days` : 'OK', style: 'bg-ok-bg text-ok', bar: '#9fd1a6' };
+  if (i.onHand <= 0) return { label: 'Out', style: 'bg-ember text-on-light', bar: 'var(--color-ember)' };
+  if (i.parLevel > 0 && i.onHand < i.parLevel * 0.5) return { label: days !== null && days < 1 ? 'Runs out today' : 'Low', style: 'bg-ember text-on-light', bar: 'var(--color-ember)' };
+  if (i.parLevel > 0 && i.onHand < i.parLevel) return { label: 'Below par', style: 'bg-warn-bg text-warn', bar: 'var(--color-gold)' };
+  return { label: days !== null ? `~${Math.max(1, Math.round(days))} days` : 'OK', style: 'bg-ok-bg text-ok', bar: 'var(--color-sage)' };
 }
 
 function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onChanged: () => void }) {

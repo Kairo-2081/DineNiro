@@ -14,7 +14,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const METHOD_LABEL: Record<PaymentMethod, string> = { cash: 'Cash', card: 'Card', bkash: 'bKash', nagad: 'Nagad' };
 /** Four payment colours that differ in lightness as well as hue, from the design's palette. */
-const METHOD_COLOUR: Record<PaymentMethod, string> = { cash: '#e2bd86', bkash: '#ff7a5c', card: '#8fb8d6', nagad: '#9fd1a6' };
+const METHOD_COLOUR: Record<PaymentMethod, string> = { cash: 'var(--color-gold)', bkash: 'var(--color-ember)', card: 'var(--color-sky)', nagad: 'var(--color-sage)' };
 
 function rangeFor(key: RangeKey) {
   const midnight = new Date();
@@ -153,7 +153,7 @@ export function ReportsScreen() {
                       {report.series.map((x, i) => (
                         <div key={x.bucket} className="flex h-full min-w-8 flex-1 flex-col items-center justify-end gap-1.5" title={`${bucketLabel(x.bucket, report.bucket)}: ${taka(x.total)}, ${x.bills} bills`}>
                           <span className="text-[11px] font-medium text-muted">{x.total >= 1000 ? `${Math.round(x.total / 100) / 10}k` : Math.round(x.total)}</span>
-                          <div className="dn-grow-y w-full max-w-9 rounded-t-[5px]" style={{ '--n': i, height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? '#f6eade' : '#e2bd86' } as React.CSSProperties} />
+                          <div className="dn-grow-y w-full max-w-9 rounded-t-[5px]" style={{ '--n': i, height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? 'var(--color-cream)' : 'var(--color-gold)' } as React.CSSProperties} />
                         </div>
                       ))}
                     </div>
@@ -213,7 +213,6 @@ export function ReportsScreen() {
                 </section>
 
                 <aside aria-labelledby="money-title" className="panel relative isolate flex flex-[1_1_300px] flex-col gap-1 overflow-hidden px-6 py-7">
-                  <span className="eyebrow">For the accounts</span>
                   <h2 id="money-title" className="t-section pb-2">Where the money went</h2>
                   <MoneyRow label="Food sales" value={taka(s.foodSales)} />
                   <MoneyRow label="Discounts" value={`−${taka(s.discounts)}`} note={`${s.discountedBills} ${s.discountedBills === 1 ? 'bill' : 'bills'}`} />

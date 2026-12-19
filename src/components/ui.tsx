@@ -15,13 +15,13 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
 }
 
 /** Page heading for owner and admin pages: a quiet panel lit from one side. */
-export function HeroBand({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
+export function HeroBand({ detail, title, children }: { detail?: string; title: string; children?: React.ReactNode }) {
   return (
     <div className="panel relative isolate flex min-h-[170px] flex-wrap items-end justify-between gap-4 overflow-hidden px-8 pb-7 pt-9">
       <LiveBackground kind="silk" className="opacity-80" />
       <div className="flex flex-col gap-2.5 dn-rise">
-        <span className="eyebrow">{eyebrow}</span>
         <h1 className="t-page">{title}</h1>
+        {detail && <span className="text-[15px] text-muted">{detail}</span>}
       </div>
       {children}
     </div>

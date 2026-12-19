@@ -128,7 +128,7 @@ function StatusPage({ membership, restaurant, error }: { membership: RestaurantM
         <button type="button" className="btn" onClick={() => void logout()}>Sign out</button>
       </TopBar>
       <main className="mx-auto flex max-w-[1320px] flex-col gap-6 px-6 py-8 sm:px-8">
-        <HeroBand eyebrow={`${ROLE_LABELS[membership.role]} · ${restaurant ? `${restaurant.area}, ${restaurant.city}` : '…'}`} title={membership.restaurantName}>
+        <HeroBand detail={`${ROLE_LABELS[membership.role]} · ${restaurant ? `${restaurant.area}, ${restaurant.city}` : '…'}`} title={membership.restaurantName}>
           <StatusBadge status={membership.restaurantStatus} />
         </HeroBand>
         <ErrorNote message={error} />

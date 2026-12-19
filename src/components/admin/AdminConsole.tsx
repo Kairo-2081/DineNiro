@@ -134,7 +134,7 @@ export function AdminConsole() {
       </TopBar>
 
       <main className="mx-auto flex max-w-[1320px] flex-col gap-6 px-6 py-8 sm:px-8">
-        <HeroBand eyebrow="Restaurants" title="Approvals">
+        <HeroBand title="Restaurant approvals">
           <div className="flex gap-8 text-right text-sm text-muted">
             <div><div className="font-mono text-2xl font-medium text-cream">{stats ? <CountUp value={stats.approved} /> : '–'}</div>live restaurants</div>
             <div><div className="font-mono text-2xl font-medium text-cream">{stats ? <CountUp value={stats.activeStaff} /> : '–'}</div>active staff</div>
@@ -163,7 +163,6 @@ export function AdminConsole() {
           </section>
 
           <aside aria-label="Audit trail" className="panel relative isolate flex flex-[1_1_320px] flex-col gap-3.5 overflow-hidden px-6 py-7">
-            <span className="eyebrow">Audit trail</span>
             <h2 className="t-section">Status changes</h2>
             {audit.length === 0 && <p className="m-0 text-sm text-muted">Nothing yet.</p>}
             <div className="dn-stagger flex flex-col">
