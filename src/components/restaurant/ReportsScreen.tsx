@@ -14,7 +14,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const METHOD_LABEL: Record<PaymentMethod, string> = { cash: 'Cash', card: 'Card', bkash: 'bKash', nagad: 'Nagad' };
 /** Four payment colours that differ in lightness as well as hue, from the design's palette. */
-const METHOD_COLOUR: Record<PaymentMethod, string> = { cash: '#e2bd86', bkash: '#ff7a5c', card: '#8fb8d6', nagad: '#9fd1a6' };
+const METHOD_COLOUR: Record<PaymentMethod, string> = { cash: 'var(--color-gold)', bkash: 'var(--color-ember)', card: 'var(--color-sky)', nagad: 'var(--color-sage)' };
 
 function rangeFor(key: RangeKey) {
   const midnight = new Date();
@@ -79,7 +79,7 @@ function toCsv(report: SalesReport, rangeLabel: string, restaurantName: string) 
 
 function MoneyRow({ label, value, strong = false, note }: { label: string; value: string; strong?: boolean; note?: string }) {
   return (
-    <div className={`flex items-baseline justify-between gap-3 border-b border-gold-hair py-2.5 text-sm ${strong ? 'font-semibold' : ''}`}>
+    <div className={`flex items-baseline justify-between gap-3 border-b border-gold-hair py-2.5 text-sm ${strong ? 'font-medium' : ''}`}>
       <span className={strong ? '' : 'text-muted'}>{label}{note && <span className="block text-xs font-normal text-faint">{note}</span>}</span>
       <span className="tabular-nums">{value}</span>
     </div>
@@ -121,10 +121,10 @@ export function ReportsScreen() {
             {rangeTabs.pill}
             {RANGES.map((r) => (
               <button key={r.key} type="button" role="tab" aria-selected={key === r.key} onClick={() => setKey(r.key)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${key === r.key ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{r.label}</button>
+                className={`chip ${key === r.key ? 'chip-on' : ''}`}>{r.label}</button>
             ))}
           </div>
-          <button type="button" className="btn min-h-11" disabled={!report} onClick={exportCsv}>Export CSV</button>
+          <button type="button" className="btn" disabled={!report} onClick={exportCsv}>Export CSV</button>
         </div>
       </ScreenHeader>
       <ErrorNote message={error} />
@@ -144,7 +144,7 @@ export function ReportsScreen() {
               <div className="flex flex-wrap gap-5">
                 <section aria-labelledby="sales-chart" className="panel flex min-w-0 flex-[999_1_560px] flex-col gap-4 p-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 id="sales-chart" className="m-0 font-display text-[28px] font-light">Sales by {report.bucket}</h2>
+                    <h2 id="sales-chart" className="t-section">Sales by {report.bucket}</h2>
                     {peak && <span className="text-xs text-muted">Busiest: {bucketLabel(peak.bucket, report.bucket)} · {taka(peak.total)}</span>}
                   </div>
                   <div className="overflow-x-auto">
@@ -152,8 +152,8 @@ export function ReportsScreen() {
                       style={{ width: Math.max(report.series.length * 44, 100) }}>
                       {report.series.map((x, i) => (
                         <div key={x.bucket} className="flex h-full min-w-8 flex-1 flex-col items-center justify-end gap-1.5" title={`${bucketLabel(x.bucket, report.bucket)}: ${taka(x.total)}, ${x.bills} bills`}>
-                          <span className="text-[10px] font-semibold text-muted">{x.total >= 1000 ? `${Math.round(x.total / 100) / 10}k` : Math.round(x.total)}</span>
-                          <div className="dn-grow-y w-full max-w-9 rounded-t-[5px]" style={{ '--n': i, height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? '#f6eade' : '#e2bd86' } as React.CSSProperties} />
+                          <span className="text-[11px] font-medium text-muted">{x.total >= 1000 ? `${Math.round(x.total / 100) / 10}k` : Math.round(x.total)}</span>
+                          <div className="dn-grow-y w-full max-w-9 rounded-t-[5px]" style={{ '--n': i, height: `${Math.max(4, Math.round((x.total / maxBar) * 170))}px`, background: x === peak ? 'var(--color-cream)' : 'var(--color-gold)' } as React.CSSProperties} />
                         </div>
                       ))}
                     </div>
@@ -164,7 +164,7 @@ export function ReportsScreen() {
                 </section>
 
                 <section aria-labelledby="payment-mix" className="panel flex flex-[1_1_300px] flex-col gap-4 p-6">
-                  <h2 id="payment-mix" className="m-0 font-display text-[28px] font-light">Payment mix</h2>
+                  <h2 id="payment-mix" className="t-section">Payment mix</h2>
                   <div className="dn-grow-x flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
                     {report.payments.map((x) => <div key={x.method} style={{ width: `${(x.amount / totalPaid) * 100}%`, background: METHOD_COLOUR[x.method] }} />)}
                   </div>
@@ -183,7 +183,7 @@ export function ReportsScreen() {
 
               <div className="flex flex-wrap items-start gap-5">
                 <section aria-labelledby="top-dishes" className="panel flex flex-[1_1_340px] flex-col gap-3.5 p-6">
-                  <h2 id="top-dishes" className="m-0 font-display text-[28px] font-light">Top dishes</h2>
+                  <h2 id="top-dishes" className="t-section">Top dishes</h2>
                   {report.dishes.map((d, i) => (
                     <div key={d.menuItemId} className="flex flex-col gap-1.5">
                       <div className="flex justify-between gap-3 text-sm"><span>{d.name}</span><span className="text-muted">{d.quantity} sold · <span className="text-cream">{taka(d.sales)}</span></span></div>
@@ -193,7 +193,7 @@ export function ReportsScreen() {
                 </section>
 
                 <section aria-labelledby="staff-table" className="panel flex min-w-0 flex-[999_1_480px] flex-col gap-3 p-6">
-                  <h2 id="staff-table" className="m-0 font-display text-[28px] font-light">Staff</h2>
+                  <h2 id="staff-table" className="t-section">Staff</h2>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[440px] border-collapse text-sm">
                       <thead><tr className="text-left text-xs text-muted">
@@ -213,8 +213,7 @@ export function ReportsScreen() {
                 </section>
 
                 <aside aria-labelledby="money-title" className="panel relative isolate flex flex-[1_1_300px] flex-col gap-1 overflow-hidden px-6 py-7">
-                  <span className="eyebrow">For the accounts</span>
-                  <h2 id="money-title" className="m-0 pb-2 font-display text-[28px] font-light">Where the money went</h2>
+                  <h2 id="money-title" className="t-section pb-2">Where the money went</h2>
                   <MoneyRow label="Food sales" value={taka(s.foodSales)} />
                   <MoneyRow label="Discounts" value={`−${taka(s.discounts)}`} note={`${s.discountedBills} ${s.discountedBills === 1 ? 'bill' : 'bills'}`} />
                   <MoneyRow label="Net sales" value={taka(s.netSales)} strong />

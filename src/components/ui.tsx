@@ -15,13 +15,13 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
 }
 
 /** Page heading for owner and admin pages: a quiet panel lit from one side. */
-export function HeroBand({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
+export function HeroBand({ detail, title, children }: { detail?: string; title: string; children?: React.ReactNode }) {
   return (
     <div className="panel relative isolate flex min-h-[170px] flex-wrap items-end justify-between gap-4 overflow-hidden px-8 pb-7 pt-9">
       <LiveBackground kind="silk" className="opacity-80" />
       <div className="flex flex-col gap-2.5 dn-rise">
-        <span className="eyebrow">{eyebrow}</span>
-        <h1 className="m-0 font-display text-5xl font-light leading-none sm:text-[56px]">{title}</h1>
+        <h1 className="t-page">{title}</h1>
+        {detail && <span className="text-[15px] text-muted">{detail}</span>}
       </div>
       {children}
     </div>
@@ -37,7 +37,7 @@ const STATUS_STYLES: Record<RestaurantStatus, string> = {
 
 export function StatusBadge({ status }: { status: RestaurantStatus }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-1.5 text-xs font-semibold capitalize ${STATUS_STYLES[status]}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-1.5 text-xs font-medium capitalize ${STATUS_STYLES[status]}`}>
       {status}
     </span>
   );
@@ -46,6 +46,25 @@ export function StatusBadge({ status }: { status: RestaurantStatus }) {
 export const ROLE_LABELS: Record<StaffRole, string> = {
   owner: 'Owner', manager: 'Manager', waiter: 'Waiter', chef: 'Chef', cashier: 'Cashier', host: 'Host',
 };
+
+/** Small line icons in the same 1.6 stroke as the rail, in place of text glyphs. */
+const GLYPHS = {
+  'arrow-left': <path d="M19 12H5M11 6l-6 6 6 6" />,
+  'arrow-right': <path d="M5 12h14M13 6l6 6-6 6" />,
+  'chevron-left': <path d="m15 6-6 6 6 6" />,
+  'chevron-right': <path d="m9 6 6 6-6 6" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7" />,
+  alert: <path d="M12 6v7M12 17.5v.5" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+};
+
+export function Glyph({ name, className = 'h-4 w-4' }: { name: keyof typeof GLYPHS; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`inline-block flex-none ${className}`} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      {GLYPHS[name]}
+    </svg>
+  );
+}
 
 export function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;

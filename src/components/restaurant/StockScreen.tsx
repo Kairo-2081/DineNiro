@@ -1,7 +1,7 @@
 import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import { STOCK_UNITS, type Ingredient, type MenuItem, type StockMovement, type StockUnit } from '../../types';
-import { ErrorNote } from '../ui';
+import { ErrorNote, Glyph } from '../ui';
 import { CountUp, Skeleton, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
@@ -11,10 +11,10 @@ const REASON_LABEL: Record<StockMovement['reason'], string> = { sale: 'Sold', vo
 
 function status(i: Ingredient) {
   const days = i.usedPerDay > 0 ? i.onHand / i.usedPerDay : null;
-  if (i.onHand <= 0) return { label: 'Out', style: 'bg-ember text-on-light', bar: '#ff7a5c' };
-  if (i.parLevel > 0 && i.onHand < i.parLevel * 0.5) return { label: days !== null && days < 1 ? 'Runs out today' : 'Low', style: 'bg-ember text-on-light', bar: '#ff7a5c' };
-  if (i.parLevel > 0 && i.onHand < i.parLevel) return { label: 'Below par', style: 'bg-warn-bg text-warn', bar: '#e2bd86' };
-  return { label: days !== null ? `~${Math.max(1, Math.round(days))} days` : 'OK', style: 'bg-ok-bg text-ok', bar: '#9fd1a6' };
+  if (i.onHand <= 0) return { label: 'Out', style: 'bg-ember text-on-light', bar: 'var(--color-ember)' };
+  if (i.parLevel > 0 && i.onHand < i.parLevel * 0.5) return { label: days !== null && days < 1 ? 'Runs out today' : 'Low', style: 'bg-ember text-on-light', bar: 'var(--color-ember)' };
+  if (i.parLevel > 0 && i.onHand < i.parLevel) return { label: 'Below par', style: 'bg-warn-bg text-warn', bar: 'var(--color-gold)' };
+  return { label: days !== null ? `~${Math.max(1, Math.round(days))} days` : 'OK', style: 'bg-ok-bg text-ok', bar: 'var(--color-sage)' };
 }
 
 function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onChanged: () => void }) {
@@ -49,14 +49,14 @@ function StockActions({ ingredient, onChanged }: { ingredient: Ingredient; onCha
     <div className="dn-rise flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <span className="eyebrow">{ingredient.category}</span>
-        <h2 className="m-0 font-display text-[34px] font-light leading-tight">{ingredient.name}</h2>
+        <h2 className="t-title">{ingredient.name}</h2>
         <span className="text-sm text-muted">{amount(ingredient.onHand, ingredient.unit)} on hand · par {amount(ingredient.parLevel, ingredient.unit)} · {taka(ingredient.unitCost)}/{ingredient.unit}</span>
       </div>
       <div ref={kindTabs.ref} role="tablist" aria-label="Record" className="dn-tabs grid grid-cols-3 gap-2">
         {kindTabs.pill}
         {(['delivery', 'count', 'waste'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
-            className={`min-h-11 cursor-pointer rounded-full border text-[13px] font-medium transition-colors duration-500 ${kind === k ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-cream'}`}>
+            className={`chip ${kind === k ? 'chip-on' : ''}`}>
             {k === 'delivery' ? 'Delivery' : k === 'count' ? 'Count' : 'Waste'}
           </button>
         ))}
@@ -165,7 +165,7 @@ function RecipeEditor({ dish, ingredients, onSaved }: { dish: MenuItem; ingredie
   return (
     <div className="panel dn-rise relative isolate flex flex-col gap-3 overflow-hidden px-6 py-7">
       <span className="eyebrow">Recipe · used per plate</span>
-      <h2 className="m-0 font-display text-[32px] font-light leading-tight">{dish.name}</h2>
+      <h2 className="t-title">{dish.name}</h2>
       <p className="m-0 text-[13px] text-muted">When a waiter sends this dish to the kitchen, these amounts come off stock.</p>
       <ErrorNote message={error} />
       {lines.map((line, index) => {
@@ -182,14 +182,14 @@ function RecipeEditor({ dish, ingredients, onSaved }: { dish: MenuItem; ingredie
               <input className="input" inputMode="decimal" disabled={!editable} value={line.quantity} onChange={(e) => setLines(lines.map((l, i) => i === index ? { ...l, quantity: e.target.value } : l))} />
             </label>
             <span className="w-8 pb-3 text-sm text-muted">{ing?.unit ?? ''}</span>
-            {editable && <button type="button" aria-label="Remove ingredient" className="min-h-11 cursor-pointer border-0 bg-transparent px-1 text-lg text-danger" onClick={() => setLines(lines.filter((_, i) => i !== index))}>×</button>}
+            {editable && <button type="button" aria-label="Remove ingredient" className="link-btn link-danger px-1" onClick={() => setLines(lines.filter((_, i) => i !== index))}><Glyph name="close" className="h-5 w-5" /></button>}
           </div>
         );
       })}
-      {editable && <button type="button" className="w-fit cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-gold" onClick={() => setLines([...lines, { ingredientId: '', quantity: '' }])}>+ Add ingredient</button>}
+      {editable && <button type="button" className="link-btn w-fit" onClick={() => setLines([...lines, { ingredientId: '', quantity: '' }])}>+ Add ingredient</button>}
       <div className="flex items-baseline justify-between pt-1">
         <span className="text-sm text-muted">Food cost / plate</span>
-        <span className="text-xl font-semibold text-gold">{taka(Math.round(cost * 100) / 100)} <span className={`text-[13px] font-medium ${pct > 40 ? 'text-warn' : 'text-muted'}`}>· {pct}% of {taka(dish.price)}</span></span>
+        <span className="font-mono text-xl font-medium text-gold">{taka(Math.round(cost * 100) / 100)} <span className={`text-[13px] font-medium ${pct > 40 ? 'text-warn' : 'text-muted'}`}>· {pct}% of {taka(dish.price)}</span></span>
       </div>
       {editable && (
         <div className="flex items-center justify-end gap-3">
@@ -232,7 +232,7 @@ export function StockScreen() {
             {viewTabs.pill}
             {(['ingredients', 'recipes'] as const).map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium capitalize transition-colors duration-500 ${tab === t ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{t}</button>
+                className={`chip capitalize ${tab === t ? 'chip-on' : ''}`}>{t}</button>
             ))}
           </div>
         </ScreenHeader>
@@ -256,7 +256,7 @@ export function StockScreen() {
                 {filterTabs.pill}
                 {[['all', `All (${list.length})`], ['low', `Below par (${low.length})`], ...categories.map((c) => [c, c])].map(([k, label]) => (
                   <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
-                    className={`min-h-10 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${filter === k ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{label}</button>
+                    className={`chip ${filter === k ? 'chip-on' : ''}`}>{label}</button>
                 ))}
               </div>
               {can.supervise(role) && <button type="button" className="btn" onClick={() => setEditing('new')}>Add ingredient</button>}
@@ -299,7 +299,7 @@ export function StockScreen() {
                 <li key={d.id}>
                   <button type="button" onClick={() => setDishId(d.id)} aria-pressed={d.id === dishId}
                     className={`dn-lift dn-spot relative isolate flex w-full cursor-pointer flex-col gap-1.5 overflow-hidden rounded-2xl border p-3.5 text-left text-cream ${d.id === dishId ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
-                    <span className="font-display text-xl font-light">{d.name}</span>
+                    <span className="t-item">{d.name}</span>
                     <span className="text-xs text-muted">
                       {d.foodCost === null ? 'No recipe yet' : `Food cost ${taka(d.foodCost)} · ${Math.round((d.foodCost / d.price) * 100)}%`}
                       {d.portionsLeft !== null && ` · ${d.portionsLeft} left`}

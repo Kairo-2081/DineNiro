@@ -128,14 +128,14 @@ function StatusPage({ membership, restaurant, error }: { membership: RestaurantM
         <button type="button" className="btn" onClick={() => void logout()}>Sign out</button>
       </TopBar>
       <main className="mx-auto flex max-w-[1320px] flex-col gap-6 px-6 py-8 sm:px-8">
-        <HeroBand eyebrow={`${ROLE_LABELS[membership.role]} · ${restaurant ? `${restaurant.area}, ${restaurant.city}` : '…'}`} title={membership.restaurantName}>
+        <HeroBand detail={`${ROLE_LABELS[membership.role]} · ${restaurant ? `${restaurant.area}, ${restaurant.city}` : '…'}`} title={membership.restaurantName}>
           <StatusBadge status={membership.restaurantStatus} />
         </HeroBand>
         <ErrorNote message={error} />
         <div className="flex flex-wrap items-start gap-6">
           {statusCopy && (
             <section className="panel dn-rise flex min-w-0 flex-[999_1_620px] flex-col gap-3 p-7" role="status">
-              <h2 className="m-0 font-display text-3xl font-light">{statusCopy.title}</h2>
+              <h2 className="t-section">{statusCopy.title}</h2>
               {membership.statusReason && <p className="m-0 font-medium text-danger">Reason: {membership.statusReason}</p>}
               <p className="m-0 text-muted">{statusCopy.body}</p>
               <div><button type="button" className="btn" onClick={() => void refresh()}>Check again</button></div>
@@ -173,7 +173,7 @@ export function RestaurantWorkspace() {
         <TopBar><span className="flex-1" /><button type="button" className="btn" onClick={() => void logout()}>Sign out</button></TopBar>
         <main className="mx-auto max-w-2xl px-6 py-16">
           <section className="panel flex flex-col gap-3 p-8">
-            <h1 className="m-0 font-display text-4xl">No restaurant yet</h1>
+            <h1 className="t-page">No restaurant yet</h1>
             <p className="m-0 text-muted">Your account is not part of any restaurant right now. Ask the owner or manager to add you again.</p>
           </section>
         </main>

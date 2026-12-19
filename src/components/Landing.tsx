@@ -2,7 +2,7 @@ import React from 'react';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { ApplyForm } from './ApplyForm';
-import { ErrorNote, TopBar } from './ui';
+import { ErrorNote, Glyph, TopBar } from './ui';
 import { BrandMark } from './brand';
 import { CountUp, LiveBackground, SplitText, useMagnetic, useReducedMotion } from './motion';
 import { KitchenDemo, LiveFloor, Slots, StoryDevice, Toggle86 } from './landing/demos';
@@ -30,8 +30,7 @@ function SignInForm({ onApply }: { onApply: () => void }) {
   return (
     <form onSubmit={submit} className="glass dn-dialog relative isolate flex flex-col gap-5 p-8 sm:p-9" aria-labelledby="signin-title">
       <div className="flex flex-col gap-2">
-        <span className="eyebrow">Staff and owners</span>
-        <h2 id="signin-title" className="m-0 font-display text-4xl font-light">Sign in</h2>
+        <h2 id="signin-title" className="t-title">Sign in</h2>
       </div>
       <ErrorNote message={error} />
       <label className="field">
@@ -42,7 +41,7 @@ function SignInForm({ onApply }: { onApply: () => void }) {
         Password
         <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </label>
-      <button type="submit" className="btn btn-gold min-h-[52px]" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <button type="submit" className="btn btn-gold btn-lg" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       <p className="m-0 text-center text-sm text-muted">
         Running a restaurant?{' '}
         <button type="button" onClick={onApply} className="cursor-pointer border-0 bg-transparent p-0 font-medium text-gold underline-offset-4 hover:underline">
@@ -115,11 +114,10 @@ function In({ children, delay = 0, className = '', as: Tag = 'div' }: { children
   return <Tag ref={ref} className={`dn-reveal ${className}`} data-in={seen || undefined} style={{ '--d': `${delay}ms` } as React.CSSProperties}>{children}</Tag>;
 }
 
-function Figure({ index, value, label, delay }: { index: string; value: number; label: string; delay: number }) {
+function Figure({ value, label, delay }: { value: number; label: string; delay: number }) {
   const [ref, seen] = useSeen<HTMLDivElement>();
   return (
     <div ref={ref} className="lp-fig dn-reveal" data-in={seen || undefined} style={{ '--d': `${delay}ms` } as React.CSSProperties}>
-      <span className="ix">{index}</span>
       <b className="big">{seen ? <CountUp value={value} /> : 0}</b>
       <span className="lab">{label}</span>
     </div>
@@ -254,7 +252,7 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
               </h1>
               <In delay={700}><p className="lead">DineNiro runs the floor, the kitchen and the bill from one screen, so your team watches guests, not tablets.</p></In>
               <In delay={850} className="ctas">
-                <button ref={heroSignIn} type="button" className="lp-btn gold" onClick={onSignIn}><span>Sign in <i>→</i></span></button>
+                <button ref={heroSignIn} type="button" className="lp-btn gold" onClick={onSignIn}><span>Sign in <i><Glyph name="arrow-right" /></i></span></button>
                 <button type="button" className="lp-btn ghost" onClick={onApply}>Apply for your restaurant</button>
               </In>
               <In delay={1000} className="lp-stage">
@@ -361,9 +359,9 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
         <div className="wrap">
           <div className="head"><In><h2>The whole room, counted.</h2></In></div>
           <div className="lp-figs">
-            <Figure index="01" value={7} label="table states, seen at a glance" delay={0} />
-            <Figure index="02" value={6} label="staff roles, each with its own screens" delay={120} />
-            <Figure index="03" value={4} label="ways to pay, split any way" delay={240} />
+            <Figure value={7} label="table states, seen at a glance" delay={0} />
+            <Figure value={6} label="staff roles, each with its own screens" delay={120} />
+            <Figure value={4} label="ways to pay, split any way" delay={240} />
           </div>
         </div>
       </section>
@@ -373,7 +371,7 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
         <div className="wrap">
           <In><h2>Tonight, run the room, <em>not the app.</em></h2></In>
           <In delay={150} className="ctas">
-            <button ref={ctaApply} type="button" className="lp-btn gold" onClick={onApply}><span>Apply for your restaurant <i>→</i></span></button>
+            <button ref={ctaApply} type="button" className="lp-btn gold" onClick={onApply}><span>Apply for your restaurant <i><Glyph name="arrow-right" /></i></span></button>
             <button type="button" className="lp-btn ghost" onClick={onSignIn}>Sign in</button>
           </In>
         </div>

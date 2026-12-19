@@ -55,7 +55,7 @@ function Ticket({ ticket, column, now, station, onMoved }: {
     <article className={`${leaving ? 'dn-leave ' : ''}flex flex-col rounded-2xl border border-t-[3px] bg-raised transition-[border-color,box-shadow] duration-1000 ease-out-expo dn-lift ${late ? 'border-ember shadow-[0_20px_40px_-20px_rgb(255_122_92/0.45)]' : minutes >= 10 && ticket.status !== 'ready' ? 'border-gold-line border-t-gold' : 'border-gold-line border-t-sage'}`}>
       <div className="flex items-center justify-between px-4 pb-2.5 pt-3.5">
         <div className="flex flex-col gap-1">
-          <span className="font-display text-[32px] font-light leading-none">{ticket.tableLabel}</span>
+          <span className="t-tile">{ticket.tableLabel}</span>
           <span className="text-xs text-muted">#{ticket.number} · {ticket.serverName ?? '—'}</span>
         </div>
         <span className={`rounded-lg px-2.5 py-2 font-mono text-lg font-medium tabular-nums transition-colors duration-1000 ${timerStyle(minutes, ticket.status)}`}>
@@ -97,12 +97,12 @@ export function KitchenScreen() {
     <main className="flex min-h-screen flex-1 flex-col gap-4 bg-ink-deep px-6 py-6">
       <ScreenHeader title={<>Kitchen</>}>
         <div className="flex flex-wrap items-center gap-4">
-          <span className="text-sm text-muted"><CountUp value={active.length} /> open{late > 0 && <> · <span className="font-semibold text-danger">{late} late</span></>}</span>
+          <span className="text-sm text-muted"><CountUp value={active.length} /> open{late > 0 && <> · <span className="font-medium text-danger">{late} late</span></>}</span>
           <div ref={stationTabs.ref} role="tablist" aria-label="Station" className="dn-tabs flex flex-wrap gap-2">
             {stationTabs.pill}
             {(['all', ...STATIONS] as const).map((s) => (
               <button key={s} type="button" role="tab" aria-selected={station === s} onClick={() => setStation(s)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-[13px] font-medium transition-colors duration-500 ${station === s ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>
+                className={`chip ${station === s ? 'chip-on' : ''}`}>
                 {s === 'all' ? 'All stations' : STATION_LABELS[s]}
               </button>
             ))}

@@ -69,7 +69,7 @@ export function StaffManager({ restaurantId, myRole, myUserId }: Props) {
       <li key={member.userId} className={`flex flex-wrap items-center gap-4 border-b border-gold-hair py-3.5 ${member.active ? '' : 'opacity-60'}`}>
         <Initials name={member.name} />
         <div className="flex min-w-[180px] flex-1 flex-col gap-1">
-          <span className="font-semibold">{member.name}{member.userId === myUserId && <span className="font-normal text-faint"> (you)</span>}</span>
+          <span className="font-medium">{member.name}{member.userId === myUserId && <span className="font-normal text-faint"> (you)</span>}</span>
           <span className="text-xs text-faint">{member.username} · {member.email}{member.phone && ` · ${member.phone}`}</span>
         </div>
         {editable ? (
@@ -85,13 +85,13 @@ export function StaffManager({ restaurantId, myRole, myUserId }: Props) {
         )}
         <div className="flex gap-2">
           {editable && (
-            <button type="button" className="btn min-h-11 px-3.5 text-[11px]" disabled={busyId === member.userId}
+            <button type="button" className="btn btn-sm" disabled={busyId === member.userId}
               onClick={() => void run(member.userId, () => api.updateStaff(restaurantId, member.userId, { active: !member.active }))}>
               {member.active ? 'Pause access' : 'Restore access'}
             </button>
           )}
           {editable && !member.active && (
-            <button type="button" className="btn btn-danger min-h-11 px-3.5 text-[11px]" disabled={busyId === member.userId}
+            <button type="button" className="btn btn-danger btn-sm" disabled={busyId === member.userId}
               onClick={() => {
                 if (window.confirm(`Remove ${member.name} from this restaurant? Their account stays, but they lose access here.`)) {
                   void run(member.userId, () => api.removeStaff(restaurantId, member.userId), `${member.name} was removed.`);
@@ -110,7 +110,7 @@ export function StaffManager({ restaurantId, myRole, myUserId }: Props) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-2">
           <span className="eyebrow">{active.length} active</span>
-          <h2 id="team-title" className="m-0 font-display text-4xl font-light">Team</h2>
+          <h2 id="team-title" className="t-section">Team</h2>
         </div>
         {!adding && <button type="button" className="btn btn-gold" onClick={() => setAdding(true)}>Add staff member</button>}
       </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { taka, usePolling } from '../../lib/format';
 import type { MenuItem, Order, OrderLine, Station } from '../../types';
-import { ErrorNote } from '../ui';
+import { ErrorNote, Glyph } from '../ui';
 import { CountUp, useTabPill } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
@@ -18,7 +18,7 @@ function DishSheet({ item, onAdd, onClose }: { item: MenuItem; onAdd: (optionIds
     <div role="dialog" aria-modal="true" aria-labelledby="dish-title" className="dn-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <form className="panel dn-dialog flex w-full max-w-md flex-col gap-4 p-6" onSubmit={(e) => { e.preventDefault(); onAdd(chosen, quantity, note.trim()); }}>
-        <h2 id="dish-title" className="m-0 font-display text-3xl font-light">{item.name}</h2>
+        <h2 id="dish-title" className="t-title">{item.name}</h2>
         {item.options.length > 0 && (
           <fieldset className="m-0 flex flex-col gap-1 border-0 p-0">
             <legend className="eyebrow mb-2">Options</legend>
@@ -36,7 +36,7 @@ function DishSheet({ item, onAdd, onClose }: { item: MenuItem; onAdd: (optionIds
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-4">
             <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One fewer" onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button>
-            <span className="min-w-6 text-center text-xl font-semibold">{quantity}</span>
+            <span className="min-w-6 text-center text-xl font-medium">{quantity}</span>
             <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One more" onClick={() => setQuantity(Math.min(99, quantity + 1))}>+</button>
           </span>
           <span className="font-mono text-lg font-medium text-gold"><CountUp value={unit * quantity} format={(n) => taka(Math.round(n * 100) / 100)} /></span>
@@ -68,20 +68,20 @@ function LineRow({ line, order, onChange }: { line: OrderLine; order: Order; onC
         <span className="text-[13px] text-gold">{[...line.options, line.note].filter(Boolean).join(' · ')}</span>
       )}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-muted">
+        <span className="text-xs font-medium text-muted">
           {line.status === 'void' ? `Void: ${line.voidReason}` : isDraft ? 'Not sent yet' : TICKET_LABEL[line.ticketStatus ?? 'new']}
         </span>
         {isDraft && can.order(role) && (
           <span className="flex items-center gap-3">
             <button type="button" aria-label={`Remove one ${line.name}`} className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream"
               onClick={() => void act(() => calls.setQuantity(order.id, line.id, line.quantity - 1))}>−</button>
-            <span className="min-w-5 text-center font-semibold">{line.quantity}</span>
+            <span className="min-w-5 text-center font-medium">{line.quantity}</span>
             <button type="button" aria-label={`Add one ${line.name}`} className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface-2 text-xl text-cream"
               onClick={() => void act(() => calls.setQuantity(order.id, line.id, Math.min(99, line.quantity + 1)))}>+</button>
           </span>
         )}
         {line.status === 'sent' && can.supervise(role) && order.status !== 'paid' && (
-          <button type="button" className="btn btn-danger min-h-10 px-3 text-[11px]" onClick={() => {
+          <button type="button" className="btn btn-danger btn-sm" onClick={() => {
             const reason = window.prompt(`Why is ${line.name} being voided? Owners see this reason in the order.`);
             if (reason?.trim()) void act(() => calls.voidLine(order.id, line.id, reason.trim()));
           }}>Void</button>
@@ -131,7 +131,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
     <div className="flex min-h-screen min-w-0 flex-1 flex-wrap">
       <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-4 px-6 py-6 sm:px-8">
         <ScreenHeader
-          back={<button type="button" onClick={() => go({ name: 'floor' })} className="group w-fit cursor-pointer border-0 bg-transparent p-0 text-[13px] font-medium text-gold"><span className="inline-block transition-transform duration-500 ease-out-expo group-hover:-translate-x-1">←</span> Floor</button>}
+          back={<button type="button" onClick={() => go({ name: 'floor' })} className="link-btn group w-fit gap-1.5"><span className="inline-flex transition-transform duration-500 ease-out-expo group-hover:-translate-x-1"><Glyph name="arrow-left" /></span>Floor</button>}
           title={<>Table {order?.tableLabel ?? '…'} <span className="font-sans text-base font-normal not-italic text-muted">· {order?.guests ?? '–'} guests{order?.serverName ? ` · ${order.serverName}` : ''}</span></>}>
           {editable && (
             <label className="flex h-12 w-60 items-center gap-2.5 rounded-full border border-line bg-ink-deep/60 px-4 text-muted transition-[border-color,box-shadow] duration-300 focus-within:border-gold focus-within:shadow-[0_0_0_4px_rgb(226_189_134/0.12)]">
@@ -149,7 +149,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
               {categoryTabs.pill}
               {[{ id: 'all', name: 'All' }, ...(menu ?? [])].map((c) => (
                 <button key={c.id} type="button" role="tab" aria-selected={category === c.id} onClick={() => setCategory(c.id)}
-                  className={`min-h-11 flex-none cursor-pointer whitespace-nowrap rounded-full border px-5 text-[13px] font-medium transition-colors duration-500 ${category === c.id ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{c.name}</button>
+                  className={`chip flex-none whitespace-nowrap ${category === c.id ? 'chip-on' : ''}`}>{c.name}</button>
               ))}
             </div>
             {menu && items.length === 0 && <p className="text-muted">{menu.length ? 'No dishes match.' : 'The menu is empty. Owners and managers add dishes in Setup.'}</p>}
@@ -160,15 +160,15 @@ export function OrderScreen({ orderId }: { orderId: string }) {
                   aria-label={item.available ? `Add ${item.name}, ${taka(item.price)}` : `${item.name}, sold out`}
                   className="panel dn-lift dn-spot relative isolate flex min-h-[118px] cursor-pointer flex-col justify-between gap-2.5 overflow-hidden p-4 text-left text-cream hover:border-line disabled:cursor-not-allowed disabled:bg-ink-deep disabled:text-faint">
                   <span className="flex flex-col gap-1.5">
-                    <span className="font-display text-[23px] font-light leading-tight">{item.name}</span>
+                    <span className="t-item">{item.name}</span>
                     {item.description && <span className="text-xs leading-snug text-muted">{item.description}</span>}
                   </span>
                   <span className="flex items-center justify-between gap-2">
                     <span className={`font-mono text-[15px] font-medium ${item.available ? 'text-gold' : ''}`}>{taka(item.price)}</span>
-                    {!item.available && <span className="rounded-full border border-line px-2 py-1 text-[11px] font-semibold text-muted">Sold out</span>}
+                    {!item.available && <span className="rounded-full border border-line px-2 py-1 text-[11px] font-medium text-muted">Sold out</span>}
                     {item.available && item.portionsLeft !== null && item.portionsLeft <= 5 ? (
-                      <span className="rounded-full bg-ember px-2 py-1 text-[11px] font-semibold text-on-light">{item.portionsLeft === 0 ? 'Check stock' : `${item.portionsLeft} left`}</span>
-                    ) : item.available && item.options.length > 0 && <span className="rounded-full border border-gold-soft px-2 py-1 text-[11px] font-semibold text-gold">Options</span>}
+                      <span className="rounded-full bg-ember px-2 py-1 text-[11px] font-medium text-on-light">{item.portionsLeft === 0 ? 'Check stock' : `${item.portionsLeft} left`}</span>
+                    ) : item.available && item.options.length > 0 && <span className="rounded-full border border-gold-soft px-2 py-1 text-[11px] font-medium text-gold">Options</span>}
                   </span>
                 </button>
               ))}
@@ -184,7 +184,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
       <aside aria-label="Order ticket" className="relative isolate flex w-full flex-col border-l border-gold-hair bg-surface lg:h-screen lg:w-[380px] lg:flex-none lg:sticky lg:top-0">
         <div aria-hidden="true" className="kantha" />
         <div className="flex items-baseline justify-between border-b border-gold-hair px-6 pb-3.5 pt-5">
-          <h2 className="m-0 font-display text-3xl font-light">Ticket</h2>
+          <h2 className="t-section">Ticket</h2>
           <span className="eyebrow">{order?.status === 'billed' ? 'Bill printed' : order?.status ?? ''}</span>
         </div>
         <div className="min-h-0 flex-1 overflow-auto px-6 py-2">
@@ -201,7 +201,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
           <div className="flex flex-col gap-3 border-t border-gold-line px-6 pb-6 pt-4">
             {drafts.length > 0 && <div className="flex justify-between text-sm text-muted"><span>Not sent ({drafts.reduce((n, l) => n + l.quantity, 0)})</span><span className="font-mono text-xl font-medium text-cream"><CountUp value={draftTotal} format={(n) => taka(Math.round(n * 100) / 100)} /></span></div>}
             {editable && (
-              <button type="button" className="btn btn-gold min-h-[60px] text-sm" disabled={busy || drafts.length === 0} onClick={() => void run(() => calls.send(orderId))}>
+              <button type="button" className="btn btn-gold btn-lg" disabled={busy || drafts.length === 0} onClick={() => void run(() => calls.send(orderId))}>
                 Send to kitchen
               </button>
             )}

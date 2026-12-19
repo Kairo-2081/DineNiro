@@ -1,7 +1,7 @@
 import React from 'react';
 import { clockTime, minutesSince, useNow, usePolling } from '../../lib/format';
 import type { AvailableTable, Reservation, WaitlistEntry } from '../../types';
-import { ErrorNote } from '../ui';
+import { ErrorNote, Glyph } from '../ui';
 import { CountUp } from '../motion';
 import { ScreenHeader } from './Rail';
 import { can, useWorkspace } from './workspace';
@@ -100,7 +100,7 @@ function BookingForm({ day, draft: initial, onDone, onCancel }: { day: Date; dra
     <div role="dialog" aria-modal="true" aria-labelledby="booking-title" className="dn-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <form onSubmit={submit} className="panel dn-dialog flex max-h-[92vh] w-full max-w-xl flex-col gap-4 overflow-auto p-6">
-        <h2 id="booking-title" className="m-0 font-display text-3xl font-light">{draft.id ? 'Change booking' : 'New booking'}</h2>
+        <h2 id="booking-title" className="t-title">{draft.id ? 'Change booking' : 'New booking'}</h2>
         <p className="m-0 text-sm text-muted">{day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <ErrorNote message={error} />
         <div className="grid gap-3 sm:grid-cols-3">
@@ -126,7 +126,7 @@ function BookingForm({ day, draft: initial, onDone, onCancel }: { day: Date; dra
               {tables.map((t) => (
                 <button key={t.tableId} type="button" role="radio" aria-checked={draft.tableId === t.tableId} onClick={() => setDraft({ ...draft, tableId: t.tableId })}
                   className={`flex min-h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center rounded-xl border px-3 transition-[background-color,border-color,color] duration-300 ${draft.tableId === t.tableId ? 'border-gold bg-gold/15 text-gold' : 'border-gold-line bg-surface-2 text-cream'}`}>
-                  <span className="font-display text-xl font-light">{t.label}</span>
+                  <span className="t-item">{t.label}</span>
                   <span className="text-[11px] text-muted">{t.seats} seats</span>
                 </button>
               ))}
@@ -164,7 +164,7 @@ function SeatDialog({ entry, onDone, onCancel }: { entry: WaitlistEntry; onDone:
     <div role="dialog" aria-modal="true" aria-labelledby="seat-title" className="dn-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <div className="panel dn-dialog flex w-full max-w-md flex-col gap-4 p-6">
-        <h2 id="seat-title" className="m-0 font-display text-3xl font-light">Seat {entry.guestName}</h2>
+        <h2 id="seat-title" className="t-title">Seat {entry.guestName}</h2>
         <p className="m-0 text-sm text-muted">{entry.partySize} guests. Choose a free table.</p>
         <ErrorNote message={error} />
         <div className="dn-stagger flex flex-wrap gap-2">
@@ -172,7 +172,7 @@ function SeatDialog({ entry, onDone, onCancel }: { entry: WaitlistEntry; onDone:
           {free.map((t) => (
             <button key={t.tableId} type="button" onClick={() => void seat(t.tableId)}
               className={`dn-lift flex min-h-14 min-w-[84px] cursor-pointer flex-col items-center justify-center rounded-xl border px-3 text-cream ${t.state === 'reserved' ? 'border-dashed border-gold bg-transparent' : 'border-gold-line bg-surface-2'}`}>
-              <span className="font-display text-xl font-light">{t.label}</span>
+              <span className="t-item">{t.label}</span>
               <span className="text-[11px] text-muted">{t.seats} seats{t.state === 'reserved' ? ' · booked soon' : ''}</span>
             </button>
           ))}
@@ -208,7 +208,7 @@ function Waitlist() {
   return (
     <section aria-labelledby="waitlist-title" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 id="waitlist-title" className="m-0 font-display text-3xl font-light">Waitlist</h2>
+        <h2 id="waitlist-title" className="t-title">Waitlist</h2>
         <span className="text-[13px] text-muted"><CountUp value={entries?.length ?? 0} /> waiting</span>
       </div>
       <ErrorNote message={error ?? actionError} />
@@ -223,8 +223,8 @@ function Waitlist() {
             </div>
             {can.book(role) && (
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" className="btn min-h-11 px-3 text-[11px]" onClick={() => void calls.waitlistLeft(w.id).then(refresh)}>Left</button>
-                <button type="button" className="btn btn-gold min-h-11 px-3 text-[11px]" onClick={() => setSeating(w)}>Seat</button>
+                <button type="button" className="btn btn-sm" onClick={() => void calls.waitlistLeft(w.id).then(refresh)}>Left</button>
+                <button type="button" className="btn btn-gold btn-sm" onClick={() => setSeating(w)}>Seat</button>
               </div>
             )}
           </div>
@@ -258,9 +258,9 @@ function BookingDetail({ booking, onEdit, onChanged, onClose }: { booking: Reser
   const upcoming = booking.status === 'booked' && can.book(role);
   return (
     <section aria-labelledby="booking-detail" className="dn-rise flex flex-col gap-3">
-      <button type="button" onClick={onClose} className="group w-fit cursor-pointer border-0 bg-transparent p-0 text-[13px] font-medium text-gold"><span className="inline-block transition-transform duration-500 ease-out-expo group-hover:-translate-x-1">←</span> Waitlist</button>
+      <button type="button" onClick={onClose} className="link-btn group w-fit gap-1.5"><span className="inline-flex transition-transform duration-500 ease-out-expo group-hover:-translate-x-1"><Glyph name="arrow-left" /></span>Waitlist</button>
       <span className="eyebrow">{STATUS_LABEL[booking.status]} · Table {booking.tableLabel}</span>
-      <h2 id="booking-detail" className="m-0 font-display text-[34px] font-light leading-tight">{booking.guestName}</h2>
+      <h2 id="booking-detail" className="t-title">{booking.guestName}</h2>
       <dl className="m-0 flex flex-col text-sm">
         {[['Time', `${clockTime(booking.startsAt)} to ${clockTime(booking.endsAt)}`], ['Guests', String(booking.partySize)], ['Phone', booking.phone || '—'], ['Note', booking.note || '—'], ['Booked by', booking.createdByName ?? '—']].map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 border-b border-gold-hair py-2.5"><dt className="text-muted">{k}</dt><dd className="m-0 text-right">{v}</dd></div>
@@ -269,11 +269,11 @@ function BookingDetail({ booking, onEdit, onChanged, onClose }: { booking: Reser
       <ErrorNote message={error} />
       {upcoming && (
         <div className="flex flex-col gap-2.5 pt-2">
-          <button type="button" className="btn btn-gold min-h-14" onClick={() => void act(async () => afterSeating((await calls.seatBooking(booking.id)).orderId))}>Seat now</button>
+          <button type="button" className="btn btn-gold btn-lg" onClick={() => void act(async () => afterSeating((await calls.seatBooking(booking.id)).orderId))}>Seat now</button>
           <div className="grid grid-cols-3 gap-2">
-            <button type="button" className="btn px-2" onClick={onEdit}>Change</button>
-            <button type="button" className="btn btn-danger px-2" onClick={() => void act(() => calls.closeBooking(booking.id, 'no_show'))}>No-show</button>
-            <button type="button" className="btn btn-danger px-2" onClick={() => { if (window.confirm(`Cancel ${booking.guestName}'s booking?`)) void act(() => calls.closeBooking(booking.id, 'cancelled')); }}>Cancel</button>
+            <button type="button" className="btn btn-sm" onClick={onEdit}>Change</button>
+            <button type="button" className="btn btn-danger btn-sm" onClick={() => void act(() => calls.closeBooking(booking.id, 'no_show'))}>No-show</button>
+            <button type="button" className="btn btn-danger btn-sm" onClick={() => { if (window.confirm(`Cancel ${booking.guestName}'s booking?`)) void act(() => calls.closeBooking(booking.id, 'cancelled')); }}>Cancel</button>
           </div>
         </div>
       )}
@@ -327,10 +327,10 @@ export function BookingsScreen() {
       <main className="flex min-w-0 flex-[999_1_620px] flex-col gap-5 px-6 py-6 sm:px-8">
         <ScreenHeader title={<>Reservations</>}>
           <div className="flex flex-wrap items-center gap-2.5">
-            <button type="button" className="btn min-h-11 px-3.5" aria-label="Previous day" onClick={() => setOffset(offset - 1)}>‹</button>
-            <button type="button" className="btn min-h-11 px-3.5" onClick={() => setOffset(0)} disabled={offset === 0}>Today</button>
-            <button type="button" className="btn min-h-11 px-3.5" aria-label="Next day" onClick={() => setOffset(offset + 1)}>›</button>
-            {can.book(role) && <button type="button" className="btn btn-gold min-h-11" onClick={() => setForm(newDraft())}>New booking</button>}
+            <button type="button" className="btn btn-sm" aria-label="Previous day" onClick={() => setOffset(offset - 1)}><Glyph name="chevron-left" /></button>
+            <button type="button" className="btn btn-sm" onClick={() => setOffset(0)} disabled={offset === 0}>Today</button>
+            <button type="button" className="btn btn-sm" aria-label="Next day" onClick={() => setOffset(offset + 1)}><Glyph name="chevron-right" /></button>
+            {can.book(role) && <button type="button" className="btn btn-gold btn-sm" onClick={() => setForm(newDraft())}>New booking</button>}
           </div>
         </ScreenHeader>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
@@ -346,7 +346,7 @@ export function BookingsScreen() {
         {floor && tables.length === 0 ? <p className="text-muted">Add tables in Setup first.</p> : (
           <div ref={scroller} className="overflow-x-auto rounded-2xl border border-gold-line bg-surface">
             <div key={offset} className="dn-stagger relative" style={{ width: LABEL_WIDTH + SLOTS * SLOT_WIDTH }}>
-              <div className="sticky top-0 flex h-9 border-b border-gold-line text-[11px] font-semibold text-muted">
+              <div className="sticky top-0 flex h-9 border-b border-gold-line text-[11px] font-medium text-muted">
                 <span className="sticky left-0 z-10 flex-none bg-surface pl-3.5 leading-9" style={{ width: LABEL_WIDTH }}>Table</span>
                 {Array.from({ length: SLOTS }, (_, i) => {
                   const m = i * SLOT_MINUTES;
@@ -357,7 +357,7 @@ export function BookingsScreen() {
                 <div key={t.id} className="relative flex h-[54px] border-b border-gold-hair">
                   <span className="sticky left-0 z-10 flex flex-none flex-col justify-center bg-surface pl-3.5" style={{ width: LABEL_WIDTH }}>
                     <span className="font-display text-lg font-light leading-none">{t.label}</span>
-                    <span className="text-[10px] text-faint">{t.seats} seats</span>
+                    <span className="text-[11px] text-faint">{t.seats} seats</span>
                   </span>
                   <div className={`relative flex-1 ${can.book(role) ? 'cursor-copy' : ''}`} onClick={(e) => onRowClick(e, t.id)}
                     style={{ backgroundImage: `repeating-linear-gradient(90deg, transparent 0 ${SLOT_WIDTH - 1}px, rgb(216 179 124 / 0.06) ${SLOT_WIDTH - 1}px ${SLOT_WIDTH}px)` }}>

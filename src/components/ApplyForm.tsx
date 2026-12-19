@@ -45,8 +45,7 @@ export function ApplyForm({ onCancel }: { onCancel: () => void }) {
   return (
     <form onSubmit={submit} className="mx-auto flex max-w-4xl flex-col gap-8" aria-labelledby="apply-title">
       <div className="flex flex-col gap-3">
-        <span className="eyebrow">Join DineNiro</span>
-        <h1 id="apply-title" className="m-0 font-display text-5xl font-light">Apply for your restaurant</h1>
+        <h1 id="apply-title" className="t-page">Apply for your restaurant</h1>
         <p className="m-0 max-w-[60ch] text-muted">
           A platform admin checks every application before the restaurant goes live. You can sign in straight away and
           see where your application stands.
@@ -78,7 +77,7 @@ export function ApplyForm({ onCancel }: { onCancel: () => void }) {
 
       <div className="flex flex-wrap justify-end gap-3">
         <button type="button" className="btn" onClick={onCancel}>Back</button>
-        <button type="submit" className="btn btn-gold min-h-[52px]" disabled={busy}>{busy ? 'Sending…' : 'Send application'}</button>
+        <button type="submit" className="btn btn-gold btn-lg" disabled={busy}>{busy ? 'Sending…' : 'Send application'}</button>
       </div>
     </form>
   );

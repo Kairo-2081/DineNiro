@@ -1,11 +1,11 @@
 /* The public front page. Everything here is scoped under .lp so it can't leak into the app. */
 
 .lp {
-  --lp-line: rgb(246 234 222 / 0.09);
-  --lp-line2: rgb(246 234 222 / 0.16);
+  --lp-line: var(--color-gold-line);
+  --lp-line2: var(--color-line);
   --lp-mute: var(--color-muted);
-  --lp-dim: #8d7c71;
-  --lp-panel: #211316;
+  --lp-dim: var(--color-faint);
+  --lp-panel: var(--color-surface-2);
   --lp-ease: var(--ease-out-expo);
   --lp-ease2: var(--ease-in-out-quart);
   overflow-x: clip;
@@ -45,7 +45,7 @@
 .lp-btn.ghost { background: transparent; color: var(--color-cream); border: 1px solid var(--lp-line2); }
 .lp-btn.ghost:hover { background: rgb(246 234 222 / 0.06); }
 .lp-btn.sm { height: 38px; padding: 0 16px; font-size: 14px; }
-.lp-btn i { display: inline-block; transition: transform 0.5s var(--lp-ease); font-style: normal; }
+.lp-btn i { display: inline-flex; transition: transform 0.5s var(--lp-ease); font-style: normal; }
 .lp-btn:hover i { transform: translateX(4px); }
 
 /* First-visit curtain */
@@ -265,7 +265,6 @@
 .lp-fig::before { content: ""; position: absolute; top: -1px; left: 0; height: 1px; width: 100%; background: linear-gradient(90deg, var(--color-gold), transparent);
   transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.4s var(--lp-ease) var(--d, 0ms); }
 .lp-fig[data-in]::before { transform: scaleX(1); }
-.lp-fig .ix { font: 500 12px var(--font-mono); letter-spacing: 0.14em; color: var(--lp-dim); }
 /* The number is set in the display face. .lp-fig .big beats .lp .num, and the inner count span inherits it. */
 .lp .lp-fig .big { display: block; font-family: var(--font-display); font-weight: 300; font-variation-settings: "SOFT" 50, "opsz" 144;
   font-size: clamp(96px, 12vw, 176px); line-height: 0.82; letter-spacing: -0.05em; font-variant-numeric: lining-nums tabular-nums;

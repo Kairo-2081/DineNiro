@@ -45,7 +45,7 @@ function BillingSettings() {
 
   return (
     <form onSubmit={save} className="panel flex flex-col gap-4 p-6" aria-labelledby="billing-title">
-      <h2 id="billing-title" className="m-0 font-display text-3xl">Billing</h2>
+      <h2 id="billing-title" className="t-section">Billing</h2>
       <ErrorNote message={error} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="field">Service charge (%)<input className="input" inputMode="decimal" value={service} onChange={(e) => setService(e.target.value)} /></label>
@@ -80,7 +80,7 @@ function TablesSetup() {
 
   return (
     <section className="panel flex flex-col gap-4 p-6" aria-labelledby="tables-title">
-      <h2 id="tables-title" className="m-0 font-display text-3xl">Tables</h2>
+      <h2 id="tables-title" className="t-section">Tables</h2>
       <ErrorNote message={error} />
       <form onSubmit={add} className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[1fr_90px_1.4fr_1fr_auto]">
         <label className="field">Name<input className="input" required maxLength={20} value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} placeholder="T1" /></label>
@@ -91,14 +91,14 @@ function TablesSetup() {
             <option value="square">Square</option><option value="round">Round</option><option value="long">Long</option>
           </select>
         </label>
-        <button type="submit" className="btn btn-gold min-h-[46px]" disabled={busy}>Add table</button>
+        <button type="submit" className="btn btn-gold" disabled={busy}>Add table</button>
       </form>
       <ul className="dn-stagger m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5 p-0">
         {tables?.map((t) => (
           <li key={t.id} className={`dn-lift flex items-center gap-3 rounded-2xl border border-gold-line bg-surface-2 px-3.5 py-2.5 transition-opacity duration-500 ${t.active ? '' : 'opacity-55'}`}>
-            <span className="font-display text-2xl font-light">{t.label}</span>
+            <span className="t-item">{t.label}</span>
             <span className="flex-1 text-xs text-muted">{t.seats} seats · {t.section}{t.active ? '' : ' · hidden'}</span>
-            <button type="button" className="min-h-11 cursor-pointer border-0 bg-transparent text-xs font-semibold text-gold" onClick={() => update(t, { active: !t.active })}>
+            <button type="button" className="link-btn" onClick={() => update(t, { active: !t.active })}>
               {t.active ? 'Hide' : 'Show'}
             </button>
           </li>
@@ -174,10 +174,10 @@ function MenuSetup() {
   return (
     <section className="panel flex flex-col gap-5 p-6" aria-labelledby="menu-title">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="menu-title" className="m-0 font-display text-3xl">Menu</h2>
+        <h2 id="menu-title" className="t-section">Menu</h2>
         <form className="flex items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); void run(async () => { await calls.saveCategory({ name: newCategory.trim(), sortOrder: menu?.length ?? 0 }); setNewCategory(''); await refresh(); }); }}>
           <label className="field">New category<input className="input" required maxLength={80} value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="Rice & Biryani" /></label>
-          <button type="submit" className="btn min-h-[46px]" disabled={busy}>Add</button>
+          <button type="submit" className="btn" disabled={busy}>Add</button>
         </form>
       </div>
       <ErrorNote message={error} />
@@ -188,10 +188,10 @@ function MenuSetup() {
             <h3 className="eyebrow m-0 text-xs">{category.name}</h3>
             <span className="flex gap-3">
               {category.items.length === 0 && (
-                <button type="button" className="min-h-11 cursor-pointer border-0 bg-transparent text-xs font-semibold text-danger"
+                <button type="button" className="link-btn link-danger"
                   onClick={() => void run(async () => { await calls.deleteCategory(category.id); await refresh(); })}>Remove category</button>
               )}
-              <button type="button" className="min-h-11 cursor-pointer border-0 bg-transparent text-xs font-semibold text-gold" onClick={() => setEditing({ categoryId: category.id })}>+ Add dish</button>
+              <button type="button" className="link-btn" onClick={() => setEditing({ categoryId: category.id })}>+ Add dish</button>
             </span>
           </div>
           {editing?.categoryId === category.id && !editing.item && <div className="dn-rise"><DishForm categories={menu} categoryId={category.id} onDone={() => { setEditing(null); void refresh(); }} /></div>}
@@ -205,14 +205,14 @@ function MenuSetup() {
                   {item.options.length > 0 && <span className="text-xs text-gold">{formatOptions(item)}</span>}
                 </span>
                 <span className="w-24 text-right font-mono">{taka(item.price)}</span>
-                <button type="button" className={`btn min-h-10 px-3 text-[11px] ${item.available ? '' : 'btn-gold'}`}
+                <button type="button" className={`btn btn-sm ${item.available ? '' : 'btn-gold'}`}
                   onClick={() => void run(async () => {
                     await calls.saveMenuItem({ ...item, options: item.options.map((o) => ({ name: o.name, priceDelta: o.priceDelta })), available: !item.available });
                     await refresh();
                   })}>
                   {item.available ? 'Mark sold out' : 'Back on menu'}
                 </button>
-                <button type="button" className="min-h-11 cursor-pointer border-0 bg-transparent text-xs font-semibold text-gold" onClick={() => setEditing({ categoryId: category.id, item })}>Edit</button>
+                <button type="button" className="link-btn" onClick={() => setEditing({ categoryId: category.id, item })}>Edit</button>
               </li>
             ))}
           </ul>

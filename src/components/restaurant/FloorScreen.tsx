@@ -30,9 +30,9 @@ function TableTile({ table, selected, onSelect, now }: { table: FloorTable; sele
     <button type="button" onClick={onSelect} aria-pressed={selected}
       aria-label={`Table ${table.label}, ${s.label}${table.state === 'free' ? `, ${table.seats} seats` : `, ${table.guests} guests`}`}
       className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 transition-[background-color,border-color,box-shadow,transform] duration-700 ease-out-expo hover:-translate-y-0.5 ${size} ${table.shape === 'round' ? 'mx-auto aspect-square w-[104px] rounded-full' : 'rounded-2xl'} ${s.tile} ${selected ? 'outline-2 outline-offset-4 outline-gold' : ''}`}>
-      <span className="font-display text-[28px] font-light leading-none">{table.label}</span>
+      <span className="t-tile">{table.label}</span>
       <span className="font-mono text-[11px] text-muted">{meta}</span>
-      {table.unsentItems > 0 && <span className="rounded-full bg-ember px-2 py-0.5 text-[10px] font-semibold text-on-light">{table.unsentItems} not sent</span>}
+      {table.unsentItems > 0 && <span className="rounded-full bg-ember px-2 py-0.5 text-[11px] font-medium text-on-light">{table.unsentItems} not sent</span>}
     </button>
   );
 }
@@ -70,9 +70,9 @@ function SeatPanel({ table, onSeated }: { table: FloorTable; onSeated: (orderId:
       <ErrorNote message={error} />
       {booking && (
         <div className={`flex flex-col gap-2.5 rounded-xl border px-4 py-3 ${table.state === 'reserved' ? 'border-gold bg-raised' : 'border-gold-line bg-surface-2'}`}>
-          <span className="text-sm">Booked at <span className="font-semibold">{clockTime(booking.startsAt)}</span> for {booking.guestName} ({booking.partySize})</span>
+          <span className="text-sm">Booked at <span className="font-medium">{clockTime(booking.startsAt)}</span> for {booking.guestName} ({booking.partySize})</span>
           {table.state === 'reserved' && (
-            <button type="button" className="btn btn-gold min-h-12" disabled={busy} onClick={() => void seatBooking()}>Seat {booking.guestName}</button>
+            <button type="button" className="btn btn-gold btn-lg" disabled={busy} onClick={() => void seatBooking()}>Seat {booking.guestName}</button>
           )}
         </div>
       )}
@@ -81,12 +81,12 @@ function SeatPanel({ table, onSeated }: { table: FloorTable; onSeated: (orderId:
         <span className="text-sm">Guests</span>
         <span className="flex items-center gap-4">
           <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One fewer guest" onClick={() => setGuests(Math.max(1, guests - 1))}>−</button>
-          <span className="min-w-6 text-center text-xl font-semibold">{guests}</span>
+          <span className="min-w-6 text-center text-xl font-medium">{guests}</span>
           <button type="button" className="h-11 w-11 cursor-pointer rounded-full border border-line bg-surface text-xl text-cream" aria-label="One more guest" onClick={() => setGuests(Math.min(60, guests + 1))}>+</button>
         </span>
       </div>
       {guests > table.seats && <p className="m-0 text-sm text-warn">More guests than seats: bring extra chairs.</p>}
-      <button type="button" className="btn btn-gold min-h-14" disabled={busy} onClick={() => void seat()}>Seat {guests} {guests === 1 ? 'guest' : 'guests'}</button>
+      <button type="button" className="btn btn-gold btn-lg" disabled={busy} onClick={() => void seat()}>Seat {guests} {guests === 1 ? 'guest' : 'guests'}</button>
     </div>
   );
 }
@@ -118,7 +118,7 @@ export function FloorScreen() {
 
         {floor && floor.length === 0 ? (
           <section className="panel dn-rise flex flex-col items-start gap-3 p-8">
-            <h2 className="m-0 font-display text-3xl font-light">No tables yet</h2>
+            <h2 className="t-section">No tables yet</h2>
             <p className="m-0 text-muted">Add your tables and menu in Setup, and they will appear here.</p>
             {can.supervise(role) && <button type="button" className="btn btn-gold" onClick={() => go({ name: 'setup' })}>Go to setup</button>}
           </section>
@@ -129,7 +129,7 @@ export function FloorScreen() {
                 {sectionTabs.pill}
                 {sections.map((s) => (
                   <button key={s} type="button" role="tab" aria-selected={s === activeSection} onClick={() => setSection(s)}
-                    className={`min-h-11 cursor-pointer rounded-full border px-5 text-[13px] font-medium transition-colors duration-500 ${s === activeSection ? 'border-cream bg-cream text-on-light' : 'border-gold-line bg-surface-2 text-muted'}`}>{s}</button>
+                    className={`chip ${s === activeSection ? 'chip-on' : ''}`}>{s}</button>
                 ))}
               </div>
               <div className="flex flex-wrap gap-3.5 text-xs text-muted">
@@ -161,7 +161,7 @@ export function FloorScreen() {
             <div key={selected.tableId} className="dn-rise flex flex-col gap-2.5 pt-3">
               <span className="eyebrow">{selected.section} · {selected.seats} seats</span>
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="m-0 font-display text-[44px] font-light leading-none">Table {selected.label}</h2>
+                <h2 className="t-title">Table {selected.label}</h2>
                 <span className="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-cream"><span className={`h-2 w-2 rounded-full ${TABLE_STATES[selected.state].chip}`} />{TABLE_STATES[selected.state].label}</span>
               </div>
             </div>
@@ -174,9 +174,9 @@ export function FloorScreen() {
                     <div key={k} className="bg-surface-2 p-3"><dt className="text-[11px] text-muted">{k}</dt><dd className="m-0 mt-1.5 truncate text-[17px] font-medium">{v}</dd></div>
                   ))}
                 </dl>
-                <div className="flex justify-between text-base font-semibold"><span className="font-medium text-muted">Running total</span><span className="font-mono">{taka(selected.runningTotal)}</span></div>
+                <div className="flex justify-between text-base font-medium"><span className="font-medium text-muted">Running total</span><span className="font-mono">{taka(selected.runningTotal)}</span></div>
                 <div className="flex-1" />
-                <button type="button" className="btn btn-gold min-h-14" onClick={() => go({ name: 'order', orderId: selected.orderId! })}>
+                <button type="button" className="btn btn-gold btn-lg" onClick={() => go({ name: 'order', orderId: selected.orderId! })}>
                   {can.order(role) ? 'Open order' : 'View order'}
                 </button>
               </>
