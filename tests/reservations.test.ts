@@ -81,6 +81,30 @@ describe('Reservations and waitlist', { skip: skipWithoutDatabase }, () => {
     assert.equal((await book(host, { tableId: ids.t1, startsAt: tomorrowAt(19, 30), durationMinutes: 60, guestName: 'Karim' })).status, 201);
   });
 
+  test('a booking whose start has passed can still be changed, but not moved to another past time', async () => {
+    const late = await book(host, { tableId: ids.t3, partySize: 4, guestName: 'Late party', startsAt: tomorrowAt(10), durationMinutes: 60 });
+    assert.equal(late.status, 201);
+    // The party is running late: the booking started 40 minutes ago and is still booked.
+    const startedAt = new Date(Date.now() - 40 * 60_000);
+    const db = await import('../src/db/index.ts');
+    await db.query(`UPDATE reservations SET starts_at = $2, ends_at = $3 WHERE id = $1`,
+      [late.body.id, startedAt, new Date(startedAt.getTime() + 60 * 60_000)]);
+
+    const kept = await host.put(r(`/reservations/${late.body.id}`), {
+      tableId: ids.t3, guestName: 'Late party', partySize: 4, startsAt: startedAt.toISOString(), durationMinutes: 120, note: 'Running late',
+    });
+    assert.equal(kept.status, 200, kept.body?.error);
+    assert.equal(kept.body.note, 'Running late');
+    assert.equal(new Date(kept.body.endsAt).getTime(), startedAt.getTime() + 120 * 60_000);
+
+    const earlier = await host.put(r(`/reservations/${late.body.id}`), {
+      tableId: ids.t3, guestName: 'Late party', partySize: 4, startsAt: new Date(startedAt.getTime() - 30 * 60_000).toISOString(), durationMinutes: 120,
+    });
+    assert.equal(earlier.status, 400);
+    assert.match(earlier.body.error, /passed/);
+    assert.equal((await host.post(r(`/reservations/${late.body.id}/close`), { status: 'cancelled' })).status, 200);
+  });
+
   test('cancelled bookings free the table', async () => {
     const extra = await book(host, { tableId: ids.t3, startsAt: tomorrowAt(21), guestName: 'Mitra' });
     assert.equal((await host.post(r(`/reservations/${extra.body.id}/close`), { status: 'cancelled' })).body.status, 'cancelled');

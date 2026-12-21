@@ -51,8 +51,12 @@ async function loadReservation(restaurantId: string, id: string) {
   return rows[0] ? mapReservation(rows[0]) : null;
 }
 
-/** Validates a booking body; answers 400 itself and returns null when it is not valid. */
-function readBooking(res: Response, body: any) {
+/**
+ * Validates a booking body; answers 400 itself and returns null when it is not valid.
+ * `keepStartsAt` is the start of the booking being changed: keeping it is fine even once it has passed, so a late party's
+ * booking can still get a note, a longer stay or another table. Only a new start time has to be in the future.
+ */
+function readBooking(res: Response, body: any, keepStartsAt?: string) {
   const b = body ?? {};
   const startsAt = parseInstant(b.startsAt);
   if (!isIdentifier(b.tableId) || !isText(b.guestName, 120) || !isOptionalText(b.phone, 50) || !isWholeNumber(b.partySize, 1, 60) ||
@@ -60,7 +64,8 @@ function readBooking(res: Response, body: any) {
     res.status(400).json({ error: 'A booking needs a table, a guest name, 1 to 60 guests, a start time and a length of 15 minutes to 8 hours.' });
     return null;
   }
-  if (startsAt.getTime() < Date.now() - 15 * 60 * 1000) {
+  const keepsStart = keepStartsAt !== undefined && startsAt.getTime() === new Date(keepStartsAt).getTime();
+  if (!keepsStart && startsAt.getTime() < Date.now() - 15 * 60 * 1000) {
     res.status(400).json({ error: 'That time has already passed.' });
     return null;
   }
@@ -122,8 +127,9 @@ router.put(`${base}/reservations/:reservationId`, frontOfHouse, async (req: Auth
   try {
     if (!isIdentifier(req.params.reservationId)) return res.status(400).json({ error: 'Invalid booking ID.' });
     const restaurantId = req.membership!.restaurantId;
-    if (!(await loadReservation(restaurantId, req.params.reservationId))) return res.status(404).json({ error: 'Booking not found.' });
-    const b = readBooking(res, req.body);
+    const existing = await loadReservation(restaurantId, req.params.reservationId);
+    if (!existing) return res.status(404).json({ error: 'Booking not found.' });
+    const b = readBooking(res, req.body, existing.startsAt);
     if (!b) return;
     await withTransaction((client) => client.query(
       `SELECT dineniro_reservation_save($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
