@@ -299,8 +299,15 @@ function PublicPage({ onSignIn, onApply }: { onSignIn: () => void; onApply: () =
       </section>
 
       <section className="lp-say">
-        <div className="wrap">
+        <div className="wrap lp-say-grid">
           <p ref={sayRef} key={lang}>{t(SAY).split(' ').map((w, i) => <React.Fragment key={i}>{i > 0 && ' '}<span className={SAY_BRIGHT.has(w) ? 'br' : ''}>{w}</span></React.Fragment>)}</p>
+          <In delay={150} className="lp-glance">
+            {/* The line above, shown: nine quiet tables and the one that needs a hand. */}
+            <div className="tiles" aria-hidden="true">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n} className={n === 6 ? 'hot' : ''}>{n}</span>)}
+            </div>
+            <p className="cap"><i />{t('Nine tables. Only table 6 needs a hand.')}</p>
+          </In>
         </div>
       </section>
 

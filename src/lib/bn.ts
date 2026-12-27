@@ -168,6 +168,7 @@ export const BN: Record<string, string> = {
   'DineNiro · From the floor to the bill': 'DineNiro · ফ্লোর থেকে বিল পর্যন্ত',
   'Every restaurant is approved before it goes live.': 'চালু হওয়ার আগে প্রতিটি রেস্তোরাঁ অনুমোদন পায়।',
   'Every role': 'সব ভূমিকা',
+  'Nine tables. Only table 6 needs a hand.': 'নয়টি টেবিল। শুধু 6 নম্বর টেবিলে হাত লাগবে।',
 
   // Front page demos
   'Covers tonight': 'আজ রাতের অতিথি',
